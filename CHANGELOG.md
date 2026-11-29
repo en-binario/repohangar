@@ -5,6 +5,11 @@ All notable changes to RepoHangar are recorded here. Entries are written and cla
 
 ## Unreleased
 
+## 0.1.1 — 2026-11-29
+
+- **Changed — extension and status bar icons.** Updated the RepoHangar extension icon and replaced the status bar
+  summary's generic branch glyph with a custom monochrome RepoHangar icon.
+
 ## 0.1.0 — 2026-11-27
 
 - **Added — the RepoHangar dashboard.** **RepoHangar: Open Dashboard** (`repohangar.open`, `Ctrl+Alt+H`, `Ctrl+Cmd+H`
