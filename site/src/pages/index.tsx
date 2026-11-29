@@ -136,7 +136,7 @@ export default function Home(): ReactNode {
             </div>
             <Demo
               gif="d1-dashboard.gif"
-              alt="Ctrl+Alt+H opens the dashboard; the / filter, the Behind chip, sorting by Sync and the key help"
+              alt="Click the status bar icon or press Ctrl+Alt+H to open the dashboard; the / filter, the Behind chip, sorting by Sync and the key help"
               eager
             />
           </div>

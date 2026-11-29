@@ -11,7 +11,7 @@ sidebar_label: Introduction
 It shows every repository in your workspace at a glance, acts on all of them at once, and opens GitLab merge requests
 or GitHub pull requests with your team's defaults in one keystroke.
 
-![Ctrl+Alt+H opens the dashboard; the / filter, the Behind chip, sorting by Sync and the key help](/media/d1-dashboard.gif)
+![Click the status bar icon or press Ctrl+Alt+H to open the dashboard; the / filter, the Behind chip, sorting by Sync and the key help](/media/d1-dashboard.gif)
 
 ## What it does
 
