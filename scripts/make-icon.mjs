@@ -266,7 +266,7 @@ function renderColorIconPng() {
     { x: 32.0, y: 7.9,  r: 4.2 },
     { x: 54.5, y: 20.6, r: 5.2 },
     { x: 54.5, y: 53.4, r: 3.7 },
-    { x: 50.8, y: 53.4, r: 0 },
+    { x: 39.3, y: 53.4, r: 0 },
   ]);
 
   const branchStemSegs = [{ type: 'line', ax: 26.4, ay: 28.5, bx: 26.4, by: 44.3 }];
@@ -361,7 +361,7 @@ function buildMonochromeAssets() {
     { x: 8.0,   y: 1.35,  r: 1.25 },
     { x: 14.5,  y: 4.95,  r: 1.55 },
     { x: 14.5,  y: 14.35, r: 1.35 },
-    { x: 13.15, y: 14.35, r: 0 },
+    { x: 10.0,  y: 14.35, r: 0 },
   ]);
 
   const hangarOuter = strokeToClosedPolygon(hangarSegs, 0.58, 12);
