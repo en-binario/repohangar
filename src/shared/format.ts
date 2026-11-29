@@ -319,7 +319,7 @@ export function statusBarModel(rows: readonly RowData[], enabled: boolean): Stat
   const behind = sorted.filter(isBehind);
   const dirty = sorted.filter(isDirty);
 
-  const segments = [`$(git-branch) ${n} ${n === 1 ? 'repo' : 'repos'}`];
+  const segments = [`$(repohangar-logo) ${n} ${n === 1 ? 'repo' : 'repos'}`];
   if (behind.length > 0) segments.push(`$(arrow-down)${behind.length}`);
   if (dirty.length > 0) segments.push(`$(circle-filled)${dirty.length}`);
   const reviews = sorted.flatMap((r) => {

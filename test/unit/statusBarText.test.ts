@@ -19,11 +19,11 @@ function repos(n: number, behind: number, dirty: number): RowData[] {
 const rows: [string, boolean, number, number, number, string | null][] = [
   ['is hidden when the setting is off', false, 14, 3, 2, null],
   ['is hidden without repositories', true, 0, 0, 0, null],
-  ['shows one repo', true, 1, 0, 0, '$(git-branch) 1 repo'],
-  ['shows the repository count', true, 14, 0, 0, '$(git-branch) 14 repos'],
-  ['adds the behind count', true, 14, 3, 0, '$(git-branch) 14 repos  $(arrow-down)3'],
-  ['adds the dirty count', true, 14, 0, 2, '$(git-branch) 14 repos  $(circle-filled)2'],
-  ['adds both counts', true, 14, 3, 2, '$(git-branch) 14 repos  $(arrow-down)3  $(circle-filled)2'],
+  ['shows one repo', true, 1, 0, 0, '$(repohangar-logo) 1 repo'],
+  ['shows the repository count', true, 14, 0, 0, '$(repohangar-logo) 14 repos'],
+  ['adds the behind count', true, 14, 3, 0, '$(repohangar-logo) 14 repos  $(arrow-down)3'],
+  ['adds the dirty count', true, 14, 0, 2, '$(repohangar-logo) 14 repos  $(circle-filled)2'],
+  ['adds both counts', true, 14, 3, 2, '$(repohangar-logo) 14 repos  $(arrow-down)3  $(circle-filled)2'],
 ];
 
 describe('statusBarModel text', () => {
@@ -46,9 +46,9 @@ describe('statusBarModel open review segment', () => {
   }
 
   it.each<[string, number, number, number, number, number, string]>([
-    ['R1 adds the open review count after the other counts', 14, 3, 2, 5, 0, '$(git-branch) 14 repos  $(arrow-down)3  $(circle-filled)2  $(git-pull-request)5'],
-    ['R2 shows the open review count alone', 14, 0, 0, 1, 0, '$(git-branch) 14 repos  $(git-pull-request)1'],
-    ['R3 leaves the segment out when only Sign in cells exist', 14, 0, 2, 0, 3, '$(git-branch) 14 repos  $(circle-filled)2'],
+    ['R1 adds the open review count after the other counts', 14, 3, 2, 5, 0, '$(repohangar-logo) 14 repos  $(arrow-down)3  $(circle-filled)2  $(git-pull-request)5'],
+    ['R2 shows the open review count alone', 14, 0, 0, 1, 0, '$(repohangar-logo) 14 repos  $(git-pull-request)1'],
+    ['R3 leaves the segment out when only Sign in cells exist', 14, 0, 2, 0, 3, '$(repohangar-logo) 14 repos  $(circle-filled)2'],
   ])('%s', (_name, n, behind, dirty, reviews, signIn, text) => {
     expect(statusBarModel(withReviews(n, behind, dirty, reviews, signIn), true).text).toBe(text);
   });

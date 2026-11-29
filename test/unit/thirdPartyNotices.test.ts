@@ -50,6 +50,7 @@ describe('packaged extension legal and compliance hygiene', () => {
     publisher?: string;
     dependencies?: Record<string, string>;
     capabilities?: { untrustedWorkspaces?: { supported?: boolean } };
+    contributes?: { icons?: Record<string, { default?: { fontPath?: string; fontCharacter?: string } }> };
   };
   const lock = JSON.parse(readFileSync(join(ROOT, 'package-lock.json'), 'utf8')) as {
     packages: Record<string, LockPackage>;
@@ -105,5 +106,17 @@ describe('packaged extension legal and compliance hygiene', () => {
     expect(pkg.icon!.endsWith('.png')).toBe(true);
     expect(existsSync(join(ROOT, pkg.icon!))).toBe(true);
     expect(vscodeignore).toContain(`!${pkg.icon!}`);
+  });
+
+  it('ships every contributed icon font declared in package.json', () => {
+    const icons = pkg.contributes?.icons ?? {};
+    expect(Object.keys(icons).length).toBeGreaterThan(0);
+    for (const [id, def] of Object.entries(icons)) {
+      const fontPath = def.default?.fontPath;
+      expect(fontPath, `missing fontPath for icon ${id}`).toBeTruthy();
+      const normalized = fontPath!.replace(/^\.\//, '');
+      expect(existsSync(join(ROOT, normalized)), `missing icon font ${normalized}`).toBe(true);
+      expect(vscodeignore).toContain(`!${normalized}`);
+    }
   });
 });

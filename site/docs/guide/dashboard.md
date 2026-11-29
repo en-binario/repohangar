@@ -9,7 +9,7 @@ The dashboard has one row per repository that VS Code's built-in Git extension o
 `Ctrl+Alt+H` (`Ctrl+Cmd+H` on macOS), **RepoHangar: Open Dashboard**, the status bar summary, or **Open RepoHangar**
 in the Source Control title bar. It's restored after a window reload.
 
-![Ctrl+Alt+H opens the dashboard; the / filter, the Behind chip, sorting by Sync and the key help](/media/d1-dashboard.gif)
+![Click the status bar icon or press Ctrl+Alt+H to open the dashboard; the / filter, the Behind chip, sorting by Sync and the key help](/media/d1-dashboard.gif)
 
 ## Columns
 

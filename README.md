@@ -8,7 +8,7 @@ or GitHub pull requests with your team's defaults in one keystroke.
 
 ## Dashboard
 
-![Ctrl+Alt+H opens the dashboard; the / filter, the Behind chip, sorting by Sync and the key help](media/d1-dashboard.gif)
+![Click the status bar icon or press Ctrl+Alt+H to open the dashboard; the / filter, the Behind chip, sorting by Sync and the key help](media/d1-dashboard.gif)
 
 Run **RepoHangar: Open Dashboard** (`Ctrl+Alt+H`, `Ctrl+Cmd+H` on macOS), click the status bar summary, or click
 **Open RepoHangar** in the Source Control title bar. The dashboard has one row per repository that the built-in Git
