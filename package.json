@@ -797,7 +797,16 @@
         "id": "repohangar.explorer",
         "label": "RepoHangar"
       }
-    ]
+    ],
+    "icons": {
+      "repohangar-logo": {
+        "description": "RepoHangar",
+        "default": {
+          "fontPath": "./images/repohangar-icons.woff",
+          "fontCharacter": "\\E001"
+        }
+      }
+    }
   },
   "scripts": {
     "build": "node esbuild.mjs",
