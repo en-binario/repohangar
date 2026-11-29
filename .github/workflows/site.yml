@@ -15,6 +15,7 @@ on:
     paths:
       - 'site/**'
       - 'package.json'
+      - 'package.nls*.json'
       - 'CHANGELOG.md'
       - 'media/**'
       - '.github/workflows/site.yml'

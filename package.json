@@ -1,7 +1,7 @@
 {
   "name": "repohangar",
-  "displayName": "RepoHangar - Multi-Repo Git Dashboard",
-  "description": "One dashboard for all your Git repositories: fetch, pull and switch branches across repos, open Git Graph, and create GitLab merge requests and GitHub pull requests with saved reviewers, squash and delete-branch defaults.",
+  "displayName": "%displayName%",
+  "description": "%description%",
   "version": "0.1.1",
   "publisher": "enbinario",
   "author": "Jhon Tapia - enbinario.com",
@@ -56,7 +56,7 @@
   "capabilities": {
     "untrustedWorkspaces": {
       "supported": false,
-      "description": "RepoHangar reads Git repositories through the built-in Git extension, which is disabled in Restricted Mode."
+      "description": "%capabilities.untrustedWorkspaces.description%"
     },
     "virtualWorkspaces": false
   },
@@ -69,150 +69,150 @@
     "commands": [
       {
         "command": "repohangar.open",
-        "title": "Open Dashboard",
+        "title": "%command.open.title%",
         "category": "RepoHangar",
         "icon": "$(layout)"
       },
       {
         "command": "repohangar.refresh",
-        "title": "Refresh",
+        "title": "%command.refresh.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.scm.openDashboard",
-        "title": "Open RepoHangar",
+        "title": "%command.scm.openDashboard.title%",
         "icon": "$(layout)"
       },
       {
         "command": "repohangar.fetch",
-        "title": "Fetch Repository",
+        "title": "%command.fetch.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.fetchAll",
-        "title": "Fetch All",
+        "title": "%command.fetchAll.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.pullFf",
-        "title": "Pull (Fast-Forward Only)",
+        "title": "%command.pullFf.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.pullAllFf",
-        "title": "Pull All (Fast-Forward Only)",
+        "title": "%command.pullAllFf.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.switchBranch",
-        "title": "Switch Branch in Repositories…",
+        "title": "%command.switchBranch.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.createBranch",
-        "title": "Create Branch in Repositories…",
+        "title": "%command.createBranch.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.scm.fetch",
-        "title": "Fetch"
+        "title": "%command.scm.fetch.title%"
       },
       {
         "command": "repohangar.openInGitGraph",
-        "title": "Open in Git Graph",
+        "title": "%command.openInGitGraph.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.openInSourceControlGraph",
-        "title": "Open in Source Control Graph",
+        "title": "%command.openInSourceControlGraph.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.revealInExplorer",
-        "title": "Reveal Repository in Explorer",
+        "title": "%command.revealInExplorer.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.scm.revealInExplorer",
-        "title": "Reveal in Explorer"
+        "title": "%command.scm.revealInExplorer.title%"
       },
       {
         "command": "repohangar.showInSourceControl",
-        "title": "Show Repository in Source Control",
+        "title": "%command.showInSourceControl.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.showInDashboard",
-        "title": "Show in RepoHangar",
+        "title": "%command.showInDashboard.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.explorer.fetch",
-        "title": "Fetch"
+        "title": "%command.explorer.fetch.title%"
       },
       {
         "command": "repohangar.explorer.pullFf",
-        "title": "Pull (ff)"
+        "title": "%command.explorer.pullFf.title%"
       },
       {
         "command": "repohangar.mr.open",
-        "title": "Open Merge Request of Current Branch",
+        "title": "%command.mr.open.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.mr.copyLink",
-        "title": "Copy Merge Request Link",
+        "title": "%command.mr.copyLink.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.signIn",
-        "title": "Sign In to Host…",
+        "title": "%command.signIn.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.signOut",
-        "title": "Sign Out of Host…",
+        "title": "%command.signOut.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.profiles.edit",
-        "title": "Edit MR Profiles",
+        "title": "%command.profiles.edit.title%",
         "category": "RepoHangar",
         "icon": "$(gear)"
       },
       {
         "command": "repohangar.mr.create",
-        "title": "Create Merge Request (Defaults)",
+        "title": "%command.mr.create.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.mr.createEdit",
-        "title": "Create Merge Request…",
+        "title": "%command.mr.createEdit.title%",
         "category": "RepoHangar"
       },
       {
         "command": "repohangar.scm.mr.create",
-        "title": "Create MR"
+        "title": "%command.scm.mr.create.title%"
       },
       {
         "command": "repohangar.scm.mr.createEdit",
-        "title": "Create MR…"
+        "title": "%command.scm.mr.createEdit.title%"
       },
       {
         "command": "repohangar.scm.mr.open",
-        "title": "Open MR"
+        "title": "%command.scm.mr.open.title%"
       },
       {
         "command": "repohangar.explorer.mr.create",
-        "title": "Create MR"
+        "title": "%command.explorer.mr.create.title%"
       },
       {
         "command": "repohangar.explorer.mr.createEdit",
-        "title": "Create MR…"
+        "title": "%command.explorer.mr.createEdit.title%"
       },
       {
         "command": "repohangar.explorer.mr.open",
-        "title": "Open MR"
+        "title": "%command.explorer.mr.open.title%"
       }
     ],
     "keybindings": [
@@ -404,11 +404,11 @@
             "multiRepo"
           ],
           "enumDescriptions": [
-            "Never open the dashboard at startup.",
-            "Open the dashboard at startup when the workspace has 3 or more Git repositories."
+            "%config.openOnStartup.enum.never%",
+            "%config.openOnStartup.enum.multiRepo%"
           ],
           "default": "never",
-          "description": "Controls whether the RepoHangar dashboard opens when the window starts.",
+          "description": "%config.openOnStartup.description%",
           "scope": "window"
         },
         "repohangar.groupBy": {
@@ -420,13 +420,13 @@
             "none"
           ],
           "enumDescriptions": [
-            "Group repositories by the folder that contains them.",
-            "Group repositories by the workspace folder that contains them.",
-            "Group repositories by the globs in `#repohangar.groups#`.",
-            "Show all repositories in one list."
+            "%config.groupBy.enum.parentFolder%",
+            "%config.groupBy.enum.workspaceFolder%",
+            "%config.groupBy.enum.custom%",
+            "%config.groupBy.enum.none%"
           ],
           "default": "parentFolder",
-          "markdownDescription": "How the dashboard groups repositories. The dashboard's **Group** menu can override it for one workspace.",
+          "markdownDescription": "%config.groupBy.description%",
           "scope": "window"
         },
         "repohangar.groups": {
@@ -438,20 +438,20 @@
             }
           },
           "default": {},
-          "markdownDescription": "Custom groups for `#repohangar.groupBy#` `custom`: group name → globs matched against the absolute repository root path (with `/` separators). The first matching group wins; repositories that match none go to `Other`.",
+          "markdownDescription": "%config.groups.description%",
           "scope": "window"
         },
         "repohangar.staleFetchHours": {
           "type": "number",
           "minimum": 0,
           "default": 1,
-          "markdownDescription": "Mark the **Fetched** cell with `⚠` when the last fetch is at least this many hours old. `0` turns the marker off.",
+          "markdownDescription": "%config.staleFetchHours.description%",
           "scope": "window"
         },
         "repohangar.statusBar.enabled": {
           "type": "boolean",
           "default": true,
-          "description": "Show the RepoHangar summary in the status bar.",
+          "description": "%config.statusBar.enabled.description%",
           "scope": "window"
         },
         "repohangar.hosts": {
@@ -464,7 +464,7 @@
             ]
           },
           "default": {},
-          "markdownDescription": "Hosting provider of self-hosted Git hosts, for example `{ \"git.acme.com\": \"gitlab\" }`. `github.com`, `gitlab.com` and the host of `#github-enterprise.uri#` are detected without it.",
+          "markdownDescription": "%config.hosts.description%",
           "scope": "window"
         },
         "repohangar.providers.refreshMinutes": {
@@ -472,7 +472,7 @@
           "default": 3,
           "minimum": 1,
           "maximum": 60,
-          "markdownDescription": "Minutes between merge request status refreshes while the window is focused and a pipeline or check is running. No request is sent while the window is unfocused.",
+          "markdownDescription": "%config.providers.refreshMinutes.description%",
           "scope": "window"
         },
         "repohangar.mr.profiles": {
@@ -486,18 +486,18 @@
             "properties": {
               "extends": {
                 "type": "string",
-                "description": "Profile whose values this profile takes for the keys it leaves out."
+                "description": "%config.mr.profile.extends.description%"
               },
               "target": {
                 "type": "string",
-                "description": "Target branch; placeholders allowed, for example {defaultBranch} or release/{latestRelease}."
+                "description": "%config.mr.profile.target.description%"
               },
               "reviewers": {
                 "type": "array",
                 "items": {
                   "type": "string"
                 },
-                "description": "Usernames; @me is you; team:<slug> is a GitHub team."
+                "description": "%config.mr.profile.reviewers.description%"
               },
               "assignees": {
                 "type": "array",
@@ -522,11 +522,11 @@
               },
               "title": {
                 "type": "string",
-                "description": "Title template: {type}, {ticket}, {branchTitle}, {branch}, {firstCommit}, {repo}, {me}."
+                "description": "%config.mr.profile.title.description%"
               },
               "description": {
                 "type": "string",
-                "description": "template:default (the repository template, else the built-in one), template:<name>, or a template."
+                "description": "%config.mr.profile.description.description%"
               },
               "pushIfNeeded": {
                 "type": "boolean"
@@ -541,7 +541,7 @@
               }
             }
           },
-          "markdownDescription": "Merge request profiles: named sets of defaults. A profile without `extends` takes the keys it leaves out from `default`, then from the built-in defaults.",
+          "markdownDescription": "%config.mr.profiles.description%",
           "scope": "window"
         },
         "repohangar.mr.rules": {
@@ -555,11 +555,11 @@
             "properties": {
               "repo": {
                 "type": "string",
-                "description": "Glob on <host>/<project path>, for example git.acme.com/payments/**"
+                "description": "%config.mr.rules.repo.description%"
               },
               "branch": {
                 "type": "string",
-                "description": "Glob on the branch name, for example hotfix/**"
+                "description": "%config.mr.rules.branch.description%"
               },
               "profile": {
                 "type": "string"
@@ -570,18 +570,18 @@
                 "properties": {
                   "extends": {
                     "type": "string",
-                    "description": "Profile whose values this profile takes for the keys it leaves out."
+                    "description": "%config.mr.profile.extends.description%"
                   },
                   "target": {
                     "type": "string",
-                    "description": "Target branch; placeholders allowed, for example {defaultBranch} or release/{latestRelease}."
+                    "description": "%config.mr.profile.target.description%"
                   },
                   "reviewers": {
                     "type": "array",
                     "items": {
                       "type": "string"
                     },
-                    "description": "Usernames; @me is you; team:<slug> is a GitHub team."
+                    "description": "%config.mr.profile.reviewers.description%"
                   },
                   "assignees": {
                     "type": "array",
@@ -606,11 +606,11 @@
                   },
                   "title": {
                     "type": "string",
-                    "description": "Title template: {type}, {ticket}, {branchTitle}, {branch}, {firstCommit}, {repo}, {me}."
+                    "description": "%config.mr.profile.title.description%"
                   },
                   "description": {
                     "type": "string",
-                    "description": "template:default (the repository template, else the built-in one), template:<name>, or a template."
+                    "description": "%config.mr.profile.description.description%"
                   },
                   "pushIfNeeded": {
                     "type": "boolean"
@@ -627,7 +627,7 @@
               }
             }
           },
-          "markdownDescription": "Rules that choose a profile per repository and branch; the first match wins.",
+          "markdownDescription": "%config.mr.rules.description%",
           "scope": "window"
         },
         "repohangar.mr.quickCreate": {
@@ -638,18 +638,18 @@
             "direct"
           ],
           "enumDescriptions": [
-            "Open the Create MR form, pre-filled with the MR profile's values; a selection asks for one confirmation.",
-            "Show one quick input with the title first; a selection asks for one confirmation.",
-            "Create with the MR profile's values, with no dialog."
+            "%config.mr.quickCreate.enum.drawer%",
+            "%config.mr.quickCreate.enum.confirm%",
+            "%config.mr.quickCreate.enum.direct%"
           ],
           "default": "drawer",
-          "markdownDescription": "What `m`, `Ctrl+Alt+M`, **[Create MR]**, the `⤴` hover button and **Create MR** in the menus do: `drawer` opens the pre-filled Create MR form, `confirm` shows one quick input first, `direct` creates with no dialog.",
+          "markdownDescription": "%config.mr.quickCreate.description%",
           "scope": "window"
         },
         "repohangar.mr.ticketPattern": {
           "type": "string",
           "default": "[A-Z][A-Z0-9]+-\\d+",
-          "markdownDescription": "Regular expression for the ticket in a branch name (`{ticket}`).",
+          "markdownDescription": "%config.mr.ticketPattern.description%",
           "scope": "window"
         },
         "repohangar.mr.typeMap": {
@@ -663,7 +663,7 @@
             "hotfix": "fix",
             "chore": "chore"
           },
-          "markdownDescription": "Branch prefix → `{type}`.",
+          "markdownDescription": "%config.mr.typeMap.description%",
           "scope": "window"
         },
         "repohangar.gitlab.usePushOptions": {
@@ -674,7 +674,7 @@
             "never"
           ],
           "default": "whenNoToken",
-          "markdownDescription": "When GitLab merge requests are created with push options during `git push` instead of the API: without a token (`whenNoToken`), `always`, or `never`.",
+          "markdownDescription": "%config.gitlab.usePushOptions.description%",
           "scope": "window"
         },
         "repohangar.concurrency": {
@@ -682,7 +682,7 @@
           "minimum": 1,
           "maximum": 32,
           "default": 6,
-          "markdownDescription": "How many repositories **Fetch all** and **Pull all (ff)** fetch at the same time.",
+          "markdownDescription": "%config.concurrency.description%",
           "scope": "window"
         },
         "repohangar.fetchTimeoutSeconds": {
@@ -690,7 +690,7 @@
           "minimum": 5,
           "maximum": 600,
           "default": 60,
-          "markdownDescription": "Seconds after which RepoHangar stops waiting for the fetch of one repository and records it as failed.",
+          "markdownDescription": "%config.fetchTimeoutSeconds.description%",
           "scope": "window"
         },
         "repohangar.dashboard.nameClick": {
@@ -702,13 +702,13 @@
             "sourceControl"
           ],
           "enumDescriptions": [
-            "Open the repository in Git Graph when it is installed, else reveal it in the Explorer.",
-            "Reveal the repository in the Explorer.",
-            "Open the repository in Git Graph, or in the Source Control Graph without Git Graph.",
-            "Show the repository in Source Control."
+            "%config.dashboard.nameClick.enum.auto%",
+            "%config.dashboard.nameClick.enum.explorer%",
+            "%config.dashboard.nameClick.enum.gitGraph%",
+            "%config.dashboard.nameClick.enum.sourceControl%"
           ],
           "default": "auto",
-          "description": "What a click on a repository name in the dashboard does.",
+          "description": "%config.dashboard.nameClick.description%",
           "scope": "window"
         },
         "repohangar.gitGraph.whenMissing": {
@@ -719,24 +719,24 @@
             "hide"
           ],
           "enumDescriptions": [
-            "Open VS Code's Source Control Graph instead; the items read \"Open in Source Control Graph\".",
-            "Keep \"Open in Git Graph\" and offer to install Git Graph when it is used.",
-            "Hide the graph items; the graph key offers to install Git Graph."
+            "%config.gitGraph.whenMissing.enum.sourceControlGraph%",
+            "%config.gitGraph.whenMissing.enum.offerInstall%",
+            "%config.gitGraph.whenMissing.enum.hide%"
           ],
           "default": "sourceControlGraph",
-          "markdownDescription": "What the graph items do while the [Git Graph](https://marketplace.visualstudio.com/items?itemName=mhutchie.git-graph) extension is not installed. RepoHangar never installs it by itself.",
+          "markdownDescription": "%config.gitGraph.whenMissing.description%",
           "scope": "window"
         },
         "repohangar.gitGraph.revealSourceControl": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "After **Open in Git Graph**, also show the Source Control view in the sidebar, as `Ctrl+Shift+G` does. Keyboard focus stays on Git Graph.",
+          "markdownDescription": "%config.gitGraph.revealSourceControl.description%",
           "scope": "resource"
         },
         "repohangar.gitGraph.syncSourceControlSelection": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "After **Open in Git Graph**, also select the same repository in the Source Control Repositories view. Only applies when `#scm.repositories.selectionMode#` is `single`. Best effort: relies on internal VS Code commands, and failures are only logged to the **RepoHangar** output channel.",
+          "markdownDescription": "%config.gitGraph.syncSourceControlSelection.description%",
           "scope": "resource"
         },
         "repohangar.explorer.contextMenu.showOn": {
@@ -746,23 +746,23 @@
             "allFolders"
           ],
           "enumDescriptions": [
-            "Show the RepoHangar items only on folders detected as repository roots.",
-            "Show the RepoHangar items on every folder; they act on the repository that contains it."
+            "%config.explorer.contextMenu.showOn.enum.repositoryRoots%",
+            "%config.explorer.contextMenu.showOn.enum.allFolders%"
           ],
           "default": "repositoryRoots",
-          "description": "Which Explorer folders show \"Open in Git Graph\" and the RepoHangar submenu in their context menu.",
+          "description": "%config.explorer.contextMenu.showOn.description%",
           "scope": "resource"
         },
         "repohangar.explorer.submenu": {
           "type": "boolean",
           "default": true,
-          "markdownDescription": "Show the **RepoHangar** submenu (**Show in RepoHangar**, **Fetch**, **Pull (ff)**) in the Explorer context menu.",
+          "markdownDescription": "%config.explorer.submenu.description%",
           "scope": "window"
         },
         "repohangar.explorer.collapseBeforeReveal": {
           "type": "boolean",
           "default": false,
-          "markdownDescription": "Collapse the Explorer folders before **Reveal in Explorer**, so only the path to the repository is expanded.",
+          "markdownDescription": "%config.explorer.collapseBeforeReveal.description%",
           "scope": "window"
         },
         "repohangar.explorer.outsideWorkspace": {
@@ -774,20 +774,20 @@
             "revealInOS"
           ],
           "enumDescriptions": [
-            "Ask each time.",
-            "Add the repository folder to the workspace and reveal it.",
-            "Open the repository folder in a new window.",
-            "Reveal the repository folder in the operating system's file manager."
+            "%config.explorer.outsideWorkspace.enum.ask%",
+            "%config.explorer.outsideWorkspace.enum.addToWorkspace%",
+            "%config.explorer.outsideWorkspace.enum.newWindow%",
+            "%config.explorer.outsideWorkspace.enum.revealInOS%"
           ],
           "default": "ask",
-          "markdownDescription": "What **Reveal in Explorer** does for a repository outside every workspace folder.",
+          "markdownDescription": "%config.explorer.outsideWorkspace.description%",
           "scope": "window"
         },
         "repohangar.repositoryScanDepth": {
           "type": "integer",
           "minimum": 0,
           "default": 3,
-          "markdownDescription": "How many folder levels below each workspace folder RepoHangar scans for repository roots for the Explorer context menu, where `0` scans only the workspace folder itself. The scan stops at a repository and never enters `node_modules`.",
+          "markdownDescription": "%config.repositoryScanDepth.description%",
           "scope": "resource"
         }
       }

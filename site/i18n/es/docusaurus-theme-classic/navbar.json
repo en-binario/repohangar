@@ -1,0 +1,30 @@
+{
+  "title": {
+    "message": "RepoHangar",
+    "description": "The title in the navbar"
+  },
+  "logo.alt": {
+    "message": "RepoHangar",
+    "description": "The alt text of navbar logo"
+  },
+  "item.label.Docs": {
+    "message": "Documentación",
+    "description": "Navbar item with label Docs"
+  },
+  "item.label.Settings": {
+    "message": "Configuración",
+    "description": "Navbar item with label Settings"
+  },
+  "item.label.Changelog": {
+    "message": "Cambios",
+    "description": "Navbar item with label Changelog"
+  },
+  "item.label.EnBinario": {
+    "message": "EnBinario",
+    "description": "Navbar item with label EnBinario"
+  },
+  "item.label.GitHub": {
+    "message": "GitHub",
+    "description": "Navbar item with label GitHub"
+  }
+}

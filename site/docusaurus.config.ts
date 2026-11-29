@@ -9,13 +9,6 @@ const url = process.env.SITE_URL ?? 'https://repohangar.enbinario.com';
 const baseUrl = process.env.BASE_URL ?? '/';
 const repo = 'https://github.com/en-binario/repohangar';
 
-/** Generated pages are edited at their source, not in site/docs/. */
-const GENERATED_SOURCES: Record<string, string> = {
-  'reference/settings.md': `${repo}/edit/main/package.json`,
-  'reference/commands.md': `${repo}/edit/main/package.json`,
-  'changelog.md': `${repo}/edit/main/CHANGELOG.md`,
-};
-
 const config: Config = {
   title: 'RepoHangar',
   tagline: 'Every Git repository in your workspace on one dashboard, with merge requests in one keystroke.',
@@ -34,7 +27,14 @@ const config: Config = {
     hooks: { onBrokenMarkdownLinks: 'throw' },
   },
 
-  i18n: { defaultLocale: 'en', locales: ['en'] },
+  i18n: {
+    defaultLocale: 'en',
+    locales: ['en', 'es'],
+    localeConfigs: {
+      en: { label: 'English', htmlLang: 'en' },
+      es: { label: 'Español', htmlLang: 'es' },
+    },
+  },
 
   presets: [
     [
@@ -43,7 +43,17 @@ const config: Config = {
         docs: {
           sidebarPath: './sidebars.ts',
           routeBasePath: 'docs',
-          editUrl: ({ docPath }) => GENERATED_SOURCES[docPath] ?? `${repo}/edit/main/site/docs/${docPath}`,
+          editUrl: ({ locale, docPath }) => {
+            if (docPath === 'reference/settings.md' || docPath === 'reference/commands.md') {
+              return `${repo}/edit/main/${locale === 'es' ? 'package.nls.es.json' : 'package.nls.json'}`;
+            }
+            if (docPath === 'changelog.md') {
+              return `${repo}/edit/main/CHANGELOG.md`;
+            }
+            return locale === 'en'
+              ? `${repo}/edit/main/site/docs/${docPath}`
+              : `${repo}/edit/main/site/i18n/${locale}/docusaurus-plugin-content-docs/current/${docPath}`;
+          },
           rehypePlugins: [rehypeTableRegion],
         },
         blog: false,
@@ -74,6 +84,7 @@ const config: Config = {
         { type: 'docSidebar', sidebarId: 'docs', position: 'left', label: 'Docs' },
         { to: '/docs/reference/settings/', label: 'Settings', position: 'left' },
         { to: '/docs/changelog/', label: 'Changelog', position: 'left' },
+        { type: 'localeDropdown', position: 'right' },
         { href: 'https://enbinario.com', label: 'EnBinario', position: 'right' },
         { href: repo, label: 'GitHub', position: 'right' },
       ],
