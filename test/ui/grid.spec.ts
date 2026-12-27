@@ -448,6 +448,10 @@ test('shares a wide grid by content and keeps the minimums in a narrow one', asy
 // Content length matrix R4 and R5
 test('keeps the column widths when the filter or a collapsed group hides rows', async () => {
   await withColumns(1400, async (frame) => {
+    // So low that the rows need a vertical scrollbar, which the filter takes away.
+    await windowSize(1400, 500);
+    const heights = await pageHeights(frame);
+    expect(heights.scroll).toBeGreaterThan(heights.client);
     const before = await gridWidths(frame);
     await frame.locator('input.filter').fill('ledger');
     await expect(frame.locator('[data-repo]')).toHaveCount(1);

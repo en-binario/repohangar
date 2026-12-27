@@ -21,6 +21,14 @@ html {
   height: 100%;
 }
 
+/*
+ * The vertical scrollbar keeps its space while the rows fit, so that filtering or collapsing a group does not change the
+ * grid's width and with it the columns (dashboard: Column widths follow the content).
+ */
+html:has(> body > #root > .dashboard) {
+  scrollbar-gutter: stable;
+}
+
 body:has(> #root > .dashboard) {
   box-sizing: border-box;
   display: flex;
