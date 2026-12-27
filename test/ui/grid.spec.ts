@@ -16,6 +16,7 @@ import {
   reloadWindow,
   resetColumns,
   row,
+  runCommand,
   type VsCode,
 } from './vscode';
 
@@ -396,9 +397,15 @@ function expectSame(after: Record<string, number>, before: Record<string, number
   for (const column of columns) expect(Math.abs((after[column] as number) - (before[column] as number)), column).toBeLessThanOrEqual(1);
 }
 
-/** Runs `body` in a wide window with no set column width, then restores both. */
+/**
+ * Runs `body` in a wide window with no set column width, then restores both. The side bars are hidden, so that a window
+ * no wider than the screen of a CI runner is enough: macOS makes no window wider than the screen.
+ */
 async function withColumns(width: number, body: (frame: FrameLocator) => Promise<void>): Promise<void> {
   await windowSize(width, 1000);
+  const sideBars = vscode.page.locator('.part.sidebar, .part.auxiliarybar').filter({ visible: true });
+  if ((await sideBars.count()) > 0) await runCommand(vscode.page, 'View: Maximize Editor Group and Hide Side Bars');
+  await expect(sideBars).toHaveCount(0);
   const frame = await openDashboard(vscode.page);
   try {
     await clearView(frame);
@@ -412,7 +419,7 @@ async function withColumns(width: number, body: (frame: FrameLocator) => Promise
 
 // Content-based width matrix R1 and R3
 test('shares a wide grid by content and keeps the minimums in a narrow one', async () => {
-  await withColumns(2200, async (frame) => {
+  await withColumns(1600, async (frame) => {
     const wide = await gridWidths(frame);
     const flexible = [...wide.template.matchAll(/minmax\((\d+)(px|ch), (\d+)fr\)/g)].map((m) => ({ min: Number(m[1]) * (m[2] === 'px' ? 1 : wide.ch), weight: Number(m[3]) }));
     expect(flexible).toHaveLength(6);
@@ -430,7 +437,7 @@ test('shares a wide grid by content and keeps the minimums in a narrow one', asy
       expect(Math.abs(cell - wide.columns[column]), column).toBeLessThanOrEqual(1);
     }
 
-    await windowSize(1100, 1000);
+    await windowSize(900, 1000);
     const narrow = await gridWidths(frame);
     expectSame(narrow.columns, { repository: 160, branch: 160, sync: 90, changes: 120, fetched: 90 }, ['repository', 'branch', 'sync', 'changes', 'fetched']);
     expect(narrow.scrollbar).toBe(true);
@@ -439,7 +446,7 @@ test('shares a wide grid by content and keeps the minimums in a narrow one', asy
 
 // Content length matrix R4 and R5
 test('keeps the column widths when the filter or a collapsed group hides rows', async () => {
-  await withColumns(2000, async (frame) => {
+  await withColumns(1400, async (frame) => {
     const before = await gridWidths(frame);
     await frame.locator('input.filter').fill('ledger');
     await expect(frame.locator('[data-repo]')).toHaveCount(1);
@@ -456,7 +463,7 @@ test('keeps the column widths when the filter or a collapsed group hides rows', 
 // Column resize matrix R1 and R2, Double-click on a resize handle, Double-click on a column without a set width
 test('widens a column with its handle and resets it with a double-click', async () => {
   const { page } = vscode;
-  await withColumns(2200, async (frame) => {
+  await withColumns(1600, async (frame) => {
     await expect(frame.locator('.row.header [data-resize]')).toHaveCount(6);
     await expect(frame.locator('.row.header .cell.check [data-resize]')).toHaveCount(0);
     await expect(frame.locator('[data-resize="branch"]')).toHaveCSS('cursor', 'col-resize');
@@ -486,7 +493,7 @@ test('widens a column with its handle and resets it with a double-click', async 
 // Column resize matrix R4, Rows as wide as a grid wider than the panel
 test('scrolls sideways when a column makes the grid wider than the panel, with rows as wide as the grid', async () => {
   const { page } = vscode;
-  await withColumns(2000, async (frame) => {
+  await withColumns(1400, async (frame) => {
     const before = await gridWidths(frame);
     await dragColumn(page, frame, 'branch', 700);
     const after = await gridWidths(frame);
@@ -509,7 +516,7 @@ test('scrolls sideways when a column makes the grid wider than the panel, with r
 // Column resize matrix R8
 test('leaves the space of a narrower last column to the hover buttons', async () => {
   const { page } = vscode;
-  await withColumns(2000, async (frame) => {
+  await withColumns(1400, async (frame) => {
     const before = await gridWidths(frame);
     await dragColumn(page, frame, 'review', -60);
     const after = await gridWidths(frame);
@@ -523,10 +530,10 @@ test('leaves the space of a narrower last column to the hover buttons', async ()
 // Set widths stay when the panel changes size
 test('keeps the set widths when the panel gets wider', async () => {
   const { page } = vscode;
-  await withColumns(1900, async (frame) => {
+  await withColumns(1300, async (frame) => {
     await dragColumn(page, frame, 'branch', 60);
     const before = await gridWidths(frame);
-    await windowSize(2100, 1000);
+    await windowSize(1500, 1000);
     const after = await gridWidths(frame);
     expect(after.grid).toBeGreaterThan(before.grid + 100);
     expectSame(after.columns, before.columns, ['repository', 'branch']);
@@ -538,7 +545,7 @@ test('keeps the set widths when the panel gets wider', async () => {
 // Resizing leaves the rest of the view alone
 test('keeps the sort, the filter, the selection and the focus when a column is resized', async () => {
   const { page } = vscode;
-  await withColumns(2000, async (frame) => {
+  await withColumns(1400, async (frame) => {
     await focusRow(frame, 'billing-api');
     await page.keyboard.press('Space');
     await focusRow(frame, 'ledger');
