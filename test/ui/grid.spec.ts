@@ -4,7 +4,7 @@
 import { join } from 'node:path';
 import { expect, test, type FrameLocator } from '@playwright/test';
 import { createMainFixture, git, pushFromSeed } from '../integration/fixtures/repos';
-import { dashboard, dismissFirstRun, focusedKey, focusRow, launch, openDashboard, row, runCommand, type VsCode } from './vscode';
+import { dashboard, dismissFirstRun, focusedKey, focusRow, launch, openDashboard, reloadWindow, row, type VsCode } from './vscode';
 
 let vscode: VsCode;
 
@@ -75,8 +75,7 @@ test('collapses a group and keeps it collapsed after a reload', async () => {
   // Let workspaceState flush the collapsed-group update to disk before reloading the window.
   await page.waitForTimeout(500);
 
-  await runCommand(page, 'Developer: Reload Window');
-  await page.waitForSelector('.monaco-workbench', { timeout: 60_000 });
+  await reloadWindow(page);
   frame = dashboard(page);
   await expect(frame.locator('.row.group', { hasText: 'infra' })).toHaveText('▸ infra (3)', { timeout: 60_000 });
   // Expand it again for the next tests.

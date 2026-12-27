@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { createMainFixture } from '../integration/fixtures/repos';
-import { dashboard, focusRow, launch, openDashboard, row, runCommand, type VsCode } from './vscode';
+import { dashboard, focusRow, launch, openDashboard, reloadWindow, row, runCommand, type VsCode } from './vscode';
 
 let vscode: VsCode;
 
@@ -24,8 +24,7 @@ test('restores the filter, chips and selection after a window reload', async () 
   await frame.locator('input.filter').fill('bill');
   await expect(frame.locator('[data-chip="dirty"]')).toHaveAttribute('aria-pressed', 'true');
 
-  await runCommand(page, 'Developer: Reload Window');
-  await page.waitForSelector('.monaco-workbench', { timeout: 60_000 });
+  await reloadWindow(page);
   frame = dashboard(page);
   await expect(row(frame, 'billing-api')).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('.tab', { hasText: 'RepoHangar' })).toHaveCount(1);
@@ -60,8 +59,7 @@ test('keeps the sort after a window reload and after reopening the dashboard', a
   const inBackend = (order: string[]) => order.filter((n) => backend.includes(n));
   expect(inBackend(await repoOrder(frame))).toEqual(backend);
 
-  await runCommand(page, 'Developer: Reload Window');
-  await page.waitForSelector('.monaco-workbench', { timeout: 60_000 });
+  await reloadWindow(page);
   frame = dashboard(page);
   await expect(row(frame, 'billing-api')).toBeVisible({ timeout: 60_000 });
   await expect(frame.locator('[data-sort="fetched"]')).toHaveText('Fetched ▼');
