@@ -407,11 +407,8 @@ test('stops at 48 px and at 1200 px', async () => {
     await expectBranchWidth(48);
   }
   expect(await focusedSortHeader()).toBe('branch');
-  // Several drags: the test's pointer sends nothing from outside the window.
-  for (let i = 0; i < 5; i++) {
-    await frame.locator('[data-resize="branch"]').evaluate((e) => e.scrollIntoView({ inline: 'center', block: 'nearest' }));
-    await dragColumn(page, frame, 'branch', 250);
-  }
+  // Short drags, because the panel is narrow on a CI runner.
+  for (let i = 0; i < 20 && (await columnWidth(frame, 'branch')) < 1200; i++) await dragColumn(page, frame, 'branch', 100);
   await expectBranchWidth(1200);
   await header('branch').focus();
   await page.keyboard.press('Shift+ArrowRight');

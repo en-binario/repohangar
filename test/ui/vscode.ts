@@ -143,10 +143,13 @@ export async function columnWidth(frame: FrameLocator, column: string): Promise<
   return frame.locator('.row.header .cell', { has: frame.locator(`[data-sort="${column}"]`) }).evaluate((e) => e.getBoundingClientRect().width);
 }
 
-/** Drags the resize handle of a column sideways by `distance` px. */
+/**
+ * Drags the resize handle of a column sideways by `distance` px, from the middle of the panel when it scrolls: the test's
+ * pointer, unlike a real one, sends no move and no release from outside the window.
+ */
 export async function dragColumn(page: Page, frame: FrameLocator, column: string, distance: number): Promise<void> {
   const handle = frame.locator(`[data-resize="${column}"]`);
-  await handle.scrollIntoViewIfNeeded();
+  await handle.evaluate((e) => e.scrollIntoView({ inline: 'center', block: 'nearest' }));
   const box = await handle.boundingBox();
   if (!box) throw new Error(`no resize handle for ${column}`);
   const x = box.x + box.width / 2;
