@@ -4,6 +4,7 @@
 import { FIX_IDS, type BatchPanel, type FixId, type ResultLine } from './batchResult';
 import { SAVE_TARGETS, type SaveTarget } from '../mr/saveDefaults';
 import { USER_FIELDS, type UserAnswer, type UserField } from '../mr/users';
+import { isColumnWidths, type ColumnWidths } from './columns';
 import { parseEdits, type DrawerData, type DrawerEdits } from './drawer';
 import type { GraphVariant, NameClick } from './graph';
 import {
@@ -26,6 +27,8 @@ export interface Snapshot {
   collapsed: string[];
   /** The row order chosen for the workspace (dashboard: Sort by column) */
   sort: { column: SortColumn; direction: SortDirection };
+  /** The widths remembered for the workspace; the webview reads them once, then owns them (dashboard: Resize columns) */
+  columnWidths: ColumnWidths;
   staleFetchHours: number;
   /** `process.platform` of the extension host */
   platform: string;
@@ -61,6 +64,8 @@ export type ViewMessage =
   | { type: 'toggleGroup'; group: string }
   /** A click on a column header or `Enter` on it (dashboard: Sort by column, Sort remembered per workspace) */
   | { type: 'setSort'; column: SortColumn; direction: SortDirection }
+  /** The set widths after a drag, a reset or a key (dashboard: Column widths remembered per workspace) */
+  | { type: 'setColumnWidths'; widths: ColumnWidths }
   | { type: 'loadDetails'; id: string }
   | { type: 'openSettings' }
   | { type: 'runAction'; id: string; action: RowAction }
@@ -109,6 +114,7 @@ type Field =
   | 'grouping'
   | 'sortColumn'
   | 'sortDirection'
+  | 'columnWidths'
   | 'rowAction'
   | 'batchAction'
   | 'ids'
@@ -124,6 +130,7 @@ const SHAPES: Record<ViewMessage['type'], Record<string, Field>> = {
   setGrouping: { mode: 'grouping' },
   toggleGroup: { group: 'string' },
   setSort: { column: 'sortColumn', direction: 'sortDirection' },
+  setColumnWidths: { widths: 'columnWidths' },
   loadDetails: { id: 'string' },
   openSettings: {},
   runAction: { id: 'string', action: 'rowAction' },
@@ -161,6 +168,8 @@ function fieldValid(kind: Field, value: unknown): boolean {
       return typeof value === 'string' && (SORT_COLUMNS as readonly string[]).includes(value);
     case 'sortDirection':
       return typeof value === 'string' && (SORT_DIRECTIONS as readonly string[]).includes(value);
+    case 'columnWidths':
+      return isColumnWidths(value);
     case 'rowAction':
       return typeof value === 'string' && (ROW_ACTIONS as readonly string[]).includes(value);
     case 'batchAction':

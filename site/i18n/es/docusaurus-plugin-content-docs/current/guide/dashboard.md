@@ -22,6 +22,10 @@ en la barra de título de Control de código fuente. Se restaura tras recargar l
 | Fetched | Tiempo desde el último fetch; `⚠` cuando supera [`repohangar.staleFetchHours`](../reference/settings.md#repohangar-stalefetchhours) |
 | MR / PR | El merge request (`!142`) o pull request (`#311`) abierto de la rama, `Draft`, la pipeline o comprobaciones (`✓ passed`, `⟳ running`, `◷ pending`, `✗ failed`), aprobaciones (`1/2` en GitLab, `changes requested` en GitHub) y `auto ⇢`; `Sign in` si el host no tiene credenciales, `?` si el host es desconocido |
 
+El ancho de cada columna se ajusta a su contenido: una columna con textos más largos ocupa más espacio del panel. Para fijar un ancho,
+arrastra el borde derecho del encabezado de la columna, o enfoca el encabezado (`S`) y pulsa `Shift+←` o `Shift+→`. Haz doble clic en el
+borde, o pulsa `Backspace` en el encabezado, para volver al ancho automático. Los anchos se recuerdan por área de trabajo.
+
 Las filas se actualizan en cuanto la extensión de Git detecta un cambio; RepoHangar nunca hace sondeos a Git. La columna **MR / PR** se
 actualiza tal como se detalla en [Estado e inicio de sesión](../merge-requests/status-and-sign-in.md).
 
@@ -79,6 +83,7 @@ Pulsa `?` en el panel para mostrar esta lista.
 | `Ctrl+A` | Seleccionar todas las filas visibles |
 | `/` | Filtrar por nombre, rama o grupo |
 | `S` | Ordenar: enfoca los encabezados de columna, luego `←` `→` y `Enter`; `↓` o `Esc` vuelve a las filas |
+| `Shift+← →` | Estrechar o ensanchar la columna del encabezado enfocado (`Backspace` la restablece) |
 | `Enter` | Detalles de la fila o contraer un grupo |
 | `1` – `7` | Chips All, Dirty, Behind, Ahead, Has MR, Pipeline ✗, No upstream |
 | `Esc` | Limpiar el filtro y luego la selección |

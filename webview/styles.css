@@ -106,18 +106,20 @@ select {
 
 .grid {
   flex: 1;
+  /* As wide as the widest row's columns, so the row backgrounds and borders cover them when the panel scrolls sideways. */
+  min-width: min-content;
 }
 
 .row {
   position: relative;
   display: grid;
-  grid-template-columns: 28px minmax(160px, 1.4fr) minmax(160px, 1.6fr) 90px minmax(120px, 1fr) 90px minmax(22ch, 1.2fr) 184px;
+  /* Set on .grid from src/shared/columns.ts (dashboard: Column widths follow the content, Resize columns). */
+  grid-template-columns: var(--rh-columns);
   align-items: center;
   border-bottom: 1px solid var(--rh-border);
 }
 
 .row.header {
-  font-weight: 600;
   color: var(--rh-muted);
 }
 
@@ -144,12 +146,35 @@ select {
   outline-offset: 1px;
 }
 
+/* The weight is not on the row: its columns have a minimum in ch, which must be the same as in the repository rows. */
+.row.header .cell {
+  position: relative;
+  font-weight: 600;
+}
+
+/* The right edge of a column header, dragged to resize the column (dashboard: Resize columns). */
+.resize-handle {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  border-right: 1px solid var(--rh-border);
+}
+
+.resize-handle:hover,
+.resize-handle.dragging {
+  border-right: 2px solid var(--vscode-sash-hoverBorder, var(--vscode-focusBorder));
+}
+
 .row.group {
-  grid-template-columns: 28px 1fr;
+  grid-template-columns: 28px minmax(0, 1fr);
 }
 
 .row.details {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .row.group .cell {

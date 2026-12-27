@@ -24,6 +24,7 @@ describe('dashboard webview ages', () => {
       grouping: 'none',
       collapsed: [],
       sort: { column: 'repository', direction: 'asc' },
+      columnWidths: {},
       staleFetchHours: 1,
       platform: 'win32',
       graph: 'gitGraph',

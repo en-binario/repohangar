@@ -4,7 +4,20 @@
 import { join } from 'node:path';
 import { expect, test, type FrameLocator } from '@playwright/test';
 import { createMainFixture, git, pushFromSeed } from '../integration/fixtures/repos';
-import { dashboard, dismissFirstRun, focusedKey, focusRow, launch, openDashboard, reloadWindow, row, type VsCode } from './vscode';
+import {
+  columnWidth,
+  dashboard,
+  dismissFirstRun,
+  dragColumn,
+  focusedKey,
+  focusRow,
+  launch,
+  openDashboard,
+  reloadWindow,
+  resetColumns,
+  row,
+  type VsCode,
+} from './vscode';
 
 let vscode: VsCode;
 
@@ -349,6 +362,202 @@ test('keeps the selection, the filter, the chips and the focused row when sortin
   await expect(frame.locator('.row.repo.focused')).toHaveAttribute('data-repo', 'billing-api');
   await resetSort(frame);
   await clearView(frame);
+});
+
+// dashboard :: Column widths follow the content, Resize columns, Reset a column width. The fixture's texts and the grid's
+// width stand in for the spec's, so these cases check the rules; test/unit/columns.test.ts checks the numbers.
+
+const COLUMNS = ['repository', 'branch', 'sync', 'changes', 'fetched', 'review'] as const;
+
+/** The rendered widths of the header's six data columns, of the grid and of its last track, and the page's sideways scroll. */
+async function gridWidths(frame: FrameLocator) {
+  const columns = {} as Record<(typeof COLUMNS)[number], number>;
+  for (const column of COLUMNS) columns[column] = await columnWidth(frame, column);
+  const page = await frame.locator('.grid').evaluate((grid) => {
+    const scroller = document.scrollingElement as HTMLElement;
+    const tracks = getComputedStyle(grid.querySelector('.row.header') as HTMLElement).gridTemplateColumns.split(' ').map(parseFloat);
+    const probe = grid.appendChild(document.createElement('span'));
+    probe.style.cssText = 'position: absolute; width: 100ch';
+    const ch = probe.getBoundingClientRect().width / 100;
+    probe.remove();
+    return {
+      ch,
+      grid: grid.getBoundingClientRect().width,
+      tracks: tracks.reduce((a, b) => a + b, 0),
+      actions: tracks[7] as number,
+      template: (grid as HTMLElement).style.getPropertyValue('--rh-columns'),
+      scrollbar: scroller.scrollWidth > scroller.clientWidth,
+    };
+  });
+  return { columns, ...page };
+}
+
+function expectSame(after: Record<string, number>, before: Record<string, number>, columns: readonly string[] = COLUMNS): void {
+  for (const column of columns) expect(Math.abs((after[column] as number) - (before[column] as number)), column).toBeLessThanOrEqual(1);
+}
+
+/** Runs `body` in a wide window with no set column width, then restores both. */
+async function withColumns(width: number, body: (frame: FrameLocator) => Promise<void>): Promise<void> {
+  await windowSize(width, 1000);
+  const frame = await openDashboard(vscode.page);
+  try {
+    await clearView(frame);
+    await resetColumns(frame);
+    await body(frame);
+  } finally {
+    await resetColumns(frame);
+    await windowSize(1280, 800);
+  }
+}
+
+// Content-based width matrix R1 and R3
+test('shares a wide grid by content and keeps the minimums in a narrow one', async () => {
+  await withColumns(2200, async (frame) => {
+    const wide = await gridWidths(frame);
+    const flexible = [...wide.template.matchAll(/minmax\((\d+)(px|ch), (\d+)fr\)/g)].map((m) => ({ min: Number(m[1]) * (m[2] === 'px' ? 1 : wide.ch), weight: Number(m[3]) }));
+    expect(flexible).toHaveLength(6);
+    const shares = COLUMNS.map((c, i) => ({ width: wide.columns[c], ...(flexible[i] as { min: number; weight: number }) }));
+    const sharing = shares.filter((s) => s.width > s.min + 1);
+    expect(sharing.length).toBeGreaterThanOrEqual(4);
+    const perCharacter = sharing.reduce((sum, s) => sum + s.width, 0) / sharing.reduce((sum, s) => sum + s.weight, 0);
+    for (const s of shares) expect(Math.abs(s.width - Math.max(s.min, perCharacter * s.weight))).toBeLessThanOrEqual(1);
+    expect(Math.abs(wide.tracks - wide.grid)).toBeLessThanOrEqual(1);
+    expect(wide.actions).toBe(184);
+    expect(wide.scrollbar).toBe(false);
+    // The rows line up with the header.
+    for (const column of COLUMNS) {
+      const cell = await row(frame, 'ledger').locator(`[data-col="${column}"]`).evaluate((e) => e.getBoundingClientRect().width);
+      expect(Math.abs(cell - wide.columns[column]), column).toBeLessThanOrEqual(1);
+    }
+
+    await windowSize(1100, 1000);
+    const narrow = await gridWidths(frame);
+    expectSame(narrow.columns, { repository: 160, branch: 160, sync: 90, changes: 120, fetched: 90 }, ['repository', 'branch', 'sync', 'changes', 'fetched']);
+    expect(narrow.scrollbar).toBe(true);
+  });
+});
+
+// Content length matrix R4 and R5
+test('keeps the column widths when the filter or a collapsed group hides rows', async () => {
+  await withColumns(2000, async (frame) => {
+    const before = await gridWidths(frame);
+    await frame.locator('input.filter').fill('ledger');
+    await expect(frame.locator('[data-repo]')).toHaveCount(1);
+    expectSame((await gridWidths(frame)).columns, before.columns);
+    await frame.locator('input.filter').fill('');
+    await groupHeader(frame, 'backend').locator('.group-name').click();
+    await expect(groupHeader(frame, 'backend')).toHaveText('▸ backend (6)');
+    expectSame((await gridWidths(frame)).columns, before.columns);
+    await groupHeader(frame, 'backend').locator('.group-name').click();
+    await expect(groupHeader(frame, 'backend')).toHaveText('▾ backend (6)');
+  });
+});
+
+// Column resize matrix R1 and R2, Double-click on a resize handle, Double-click on a column without a set width
+test('widens a column with its handle and resets it with a double-click', async () => {
+  const { page } = vscode;
+  await withColumns(2200, async (frame) => {
+    await expect(frame.locator('.row.header [data-resize]')).toHaveCount(6);
+    await expect(frame.locator('.row.header .cell.check [data-resize]')).toHaveCount(0);
+    await expect(frame.locator('[data-resize="branch"]')).toHaveCSS('cursor', 'col-resize');
+    const before = await gridWidths(frame);
+    await frame.locator('[data-resize="branch"]').dblclick();
+    expect((await gridWidths(frame)).template).toBe(before.template);
+    await dragColumn(page, frame, 'branch', 2);
+    expect((await gridWidths(frame)).template).toBe(before.template);
+
+    await dragColumn(page, frame, 'branch', 110);
+    const after = await gridWidths(frame);
+    expect(Math.abs(after.columns.branch - before.columns.branch - 110)).toBeLessThanOrEqual(1);
+    expectSame(after.columns, before.columns, ['repository']);
+    expect(Math.abs(after.tracks - after.grid)).toBeLessThanOrEqual(1);
+    expect(after.scrollbar).toBe(false);
+    // The rows follow the header.
+    const cell = await row(frame, 'ledger').locator('[data-col="branch"]').evaluate((e) => e.getBoundingClientRect().width);
+    expect(Math.abs(cell - after.columns.branch)).toBeLessThanOrEqual(1);
+
+    await frame.locator('[data-resize="branch"]').dblclick();
+    const reset = await gridWidths(frame);
+    expectSame(reset.columns, before.columns);
+    expect(reset.template).toMatch(/^28px \d+px minmax\(160px,/);
+  });
+});
+
+// Column resize matrix R4, Rows as wide as a grid wider than the panel
+test('scrolls sideways when a column makes the grid wider than the panel, with rows as wide as the grid', async () => {
+  const { page } = vscode;
+  await withColumns(2000, async (frame) => {
+    const before = await gridWidths(frame);
+    await dragColumn(page, frame, 'branch', 700);
+    const after = await gridWidths(frame);
+    expect(Math.abs(after.columns.branch - Math.min(1200, before.columns.branch + 700))).toBeLessThanOrEqual(1);
+    expectSame(after.columns, { ...before.columns, sync: 90, changes: 120, fetched: 90 }, ['repository', 'sync', 'changes', 'fetched']);
+    expect(after.scrollbar).toBe(true);
+    await row(frame, 'billing-api').locator('input[type="checkbox"]').click();
+    const edges = await frame.locator('.grid').evaluate((grid) => {
+      const right = (e: Element | null) => Math.round((e as Element).getBoundingClientRect().right);
+      const billing = grid.querySelector('[data-repo="billing-api"]') as HTMLElement;
+      return { row: right(billing), cell: right(billing.lastElementChild), header: right(grid.querySelector('.row.header')), group: right(grid.querySelector('.row.group')) };
+    });
+    expect(edges.row).toBe(edges.cell);
+    expect(edges.header).toBe(edges.row);
+    expect(edges.group).toBe(edges.row);
+    await clearView(frame);
+  });
+});
+
+// Column resize matrix R8
+test('leaves the space of a narrower last column to the hover buttons', async () => {
+  const { page } = vscode;
+  await withColumns(2000, async (frame) => {
+    const before = await gridWidths(frame);
+    await dragColumn(page, frame, 'review', -60);
+    const after = await gridWidths(frame);
+    expectSame(after.columns, { ...before.columns, review: before.columns.review - 60 });
+    expect(Math.abs(after.tracks - after.grid)).toBeLessThanOrEqual(1);
+    expect(Math.abs(after.actions - 244)).toBeLessThanOrEqual(3);
+    expect(after.scrollbar).toBe(false);
+  });
+});
+
+// Set widths stay when the panel changes size
+test('keeps the set widths when the panel gets wider', async () => {
+  const { page } = vscode;
+  await withColumns(1900, async (frame) => {
+    await dragColumn(page, frame, 'branch', 60);
+    const before = await gridWidths(frame);
+    await windowSize(2100, 1000);
+    const after = await gridWidths(frame);
+    expect(after.grid).toBeGreaterThan(before.grid + 100);
+    expectSame(after.columns, before.columns, ['repository', 'branch']);
+    expect(after.columns.review).toBeGreaterThan(before.columns.review);
+    expect(Math.abs(after.tracks - after.grid)).toBeLessThanOrEqual(1);
+  });
+});
+
+// Resizing leaves the rest of the view alone
+test('keeps the sort, the filter, the selection and the focus when a column is resized', async () => {
+  const { page } = vscode;
+  await withColumns(2000, async (frame) => {
+    await focusRow(frame, 'billing-api');
+    await page.keyboard.press('Space');
+    await focusRow(frame, 'ledger');
+    await page.keyboard.press('Space');
+    await frame.locator('[data-sort="sync"]').click();
+    await expect(frame.locator('[data-sort="sync"]')).toHaveText('Sync ▼');
+    await frame.locator('input.filter').fill('a');
+    await focusRow(frame, 'ledger');
+    const key = await focusedKey(frame);
+    await dragColumn(page, frame, 'sync', 40);
+    await expect(frame.locator('[data-sort="sync"]')).toHaveText('Sync ▼');
+    await expect(frame.locator('[data-sort="changes"]')).toHaveText('Changes');
+    await expect(frame.locator('input.filter')).toHaveValue('a');
+    await expect(frame.locator('.selected-count')).toHaveText('2 selected');
+    expect(await focusedKey(frame)).toBe(key);
+    expect(await frame.locator('body').evaluate(() => window.getSelection()?.toString() ?? '')).toBe('');
+    await resetSort(frame);
+    await clearView(frame);
+  });
 });
 
 // dashboard :: A row moves when its sort key changes. Runs last: it changes the fixture.

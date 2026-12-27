@@ -1,7 +1,9 @@
-// Dashboard view state kept per workspace (design D-5): the Group menu choice, the collapsed groups and the sort
-// (add-group-selection-and-sorting design D-2). The Group menu and the sort never write a setting.
+// Dashboard view state kept per workspace (design D-5): the Group menu choice, the collapsed groups, the sort
+// (add-group-selection-and-sorting design D-2) and the column widths (add-resizable-columns design D-7). None of them
+// writes a setting.
 
 import * as vscode from 'vscode';
+import { readColumnWidths, type ColumnWidths } from '../shared/columns';
 import type { GroupingMode } from '../shared/model';
 import { GROUPING_MODES } from '../shared/protocol';
 import { DEFAULT_SORT, isSort, type Sort } from '../shared/sort';
@@ -9,6 +11,7 @@ import { DEFAULT_SORT, isSort, type Sort } from '../shared/sort';
 const GROUP_BY_KEY = 'repohangar.view.groupBy';
 const COLLAPSED_KEY = 'repohangar.view.collapsedGroups';
 const SORT_KEY = 'repohangar.view.sort';
+const COLUMN_WIDTHS_KEY = 'repohangar.view.columnWidths';
 
 export function settingGrouping(): GroupingMode {
   const value = vscode.workspace.getConfiguration('repohangar').get<string>('groupBy', 'parentFolder');
@@ -51,6 +54,15 @@ export class ViewState implements vscode.Disposable {
 
   async chooseSort(sort: Sort): Promise<void> {
     await this.memento.update(SORT_KEY, { column: sort.column, direction: sort.direction });
+  }
+
+  /** The column widths set in this workspace, without the invalid ones. */
+  get columnWidths(): ColumnWidths {
+    return readColumnWidths(this.memento.get<unknown>(COLUMN_WIDTHS_KEY));
+  }
+
+  async chooseColumnWidths(widths: ColumnWidths): Promise<void> {
+    await this.memento.update(COLUMN_WIDTHS_KEY, widths);
   }
 
   get collapsed(): string[] {

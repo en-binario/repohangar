@@ -5,6 +5,12 @@ All notable changes to RepoHangar are recorded here. Entries are written and cla
 
 ## Unreleased
 
+- **Added — resizable dashboard columns.** Drag the right border of a column header to set the column's width, or focus
+  the header (`S`) and press `Shift+←` or `Shift+→`. A double-click on the border, or `Backspace` on the header, resets
+  it. The widths are remembered for the workspace.
+- **Changed — column widths follow the content.** The dashboard's columns share the panel by the length of what the
+  repositories show in them, such as long branch names, instead of by fixed ratios.
+
 ## 0.1.1 — 2026-11-29
 
 - **Changed — extension and status bar icons.** Updated the RepoHangar extension icon and replaced the status bar

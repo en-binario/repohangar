@@ -3,7 +3,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { createMainFixture } from '../integration/fixtures/repos';
-import { dashboard, focusRow, launch, openDashboard, reloadWindow, row, runCommand, type VsCode } from './vscode';
+import { columnWidth, dashboard, dragColumn, focusRow, launch, openDashboard, reloadWindow, resetColumns, row, runCommand, type VsCode } from './vscode';
 
 let vscode: VsCode;
 
@@ -96,4 +96,34 @@ test('keeps the sort when the grouping changes and writes no setting', async () 
   await frame.locator('.group-menu select').selectOption('parentFolder');
   await expect(frame.locator('.row.group').first()).toBeVisible();
   await resetSort(frame);
+});
+
+// dashboard :: Widths kept across a reload and a reopen
+test('keeps a column width across a reload and a reopen and writes no setting', async () => {
+  const { page } = vscode;
+  let frame = await openDashboard(page);
+  const read = (file: string) => (existsSync(file) ? readFileSync(file, 'utf8') : null);
+  const userBefore = read(vscode.settingsFile);
+  const workspaceBefore = read(vscode.fixture.workspaceFile);
+  await dragColumn(page, frame, 'branch', 420 - Math.round(await columnWidth(frame, 'branch')));
+  const isKept = async () => Math.abs((await columnWidth(frame, 'branch')) - 420);
+  expect(await isKept()).toBeLessThanOrEqual(1);
+  // Let workspaceState flush the widths to disk before reloading the window.
+  await page.waitForTimeout(500);
+
+  await reloadWindow(page);
+  frame = dashboard(page);
+  await expect(row(frame, 'billing-api')).toBeVisible({ timeout: 60_000 });
+  expect(await isKept()).toBeLessThanOrEqual(1);
+
+  // The dashboard tab is pinned: unpin it, then close it.
+  await page.locator('.tab', { hasText: 'RepoHangar' }).click();
+  await runCommand(page, 'View: Unpin Editor');
+  await runCommand(page, 'View: Close Editor');
+  await expect(page.locator('.tab', { hasText: 'RepoHangar' })).toHaveCount(0);
+  frame = await openDashboard(page);
+  expect(await isKept()).toBeLessThanOrEqual(1);
+  expect(read(vscode.settingsFile)).toBe(userBefore);
+  expect(read(vscode.fixture.workspaceFile)).toBe(workspaceBefore);
+  await resetColumns(frame);
 });

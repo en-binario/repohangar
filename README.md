@@ -25,6 +25,11 @@ extension opened:
 
 Rows update as soon as the Git extension sees a change; RepoHangar never polls.
 
+Columns are as wide as their content needs: a column with longer texts gets more of the panel. To set a width yourself,
+drag the right border of a column header, or focus the header (`S`) and press `Shift+←` or `Shift+→`. Double-click the
+border, or press `Backspace` on the header, to go back to the automatic width. The widths are remembered for the
+workspace.
+
 Click a column header to sort the rows within each group: the first click puts what needs attention on top (most
 behind, most changes, oldest fetch, failed pipeline; A→Z for names), a second click reverses it, and a third click
 goes back to repository name A→Z. The sort is remembered for the workspace.
@@ -42,6 +47,7 @@ checkbox to select every row from the last one you clicked.
 | `Ctrl+A` | Select all shown rows |
 | `/` | Filter by name, branch or group |
 | `S` | Sort: focus the column headers, then `←` `→` and `Enter`; `↓` or `Esc` returns to the rows |
+| `Shift+← →` | Make the column of the focused header narrower or wider (`Backspace` resets it) |
 | `Enter` | Row details, or collapse a group |
 | `1` – `7` | Chips All, Dirty, Behind, Ahead, Has MR, Pipeline ✗, No upstream |
 | `Esc` | Clear the filter, then the selection |

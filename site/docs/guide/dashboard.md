@@ -22,6 +22,11 @@ in the Source Control title bar. It's restored after a window reload.
 | Fetched | Time since the last fetch, `⚠` when older than [`repohangar.staleFetchHours`](../reference/settings.md#repohangar-stalefetchhours) |
 | MR / PR | The open merge request (`!142`) or pull request (`#311`) of the branch, `Draft`, the pipeline or checks (`✓ passed`, `⟳ running`, `◷ pending`, `✗ failed`), approvals (`1/2` on GitLab, `changes requested` on GitHub) and `auto ⇢`; `Sign in` when the host has no credential, `?` for an unknown host |
 
+Columns are as wide as their content needs: a column with longer texts gets more of the panel. To set a width yourself,
+drag the right border of a column header, or focus the header (`S`) and press `Shift+←` or `Shift+→`. Double-click the
+border, or press `Backspace` on the header, to go back to the automatic width. The widths are remembered for the
+workspace.
+
 Rows update as soon as the Git extension sees a change; RepoHangar never polls Git. The **MR / PR** column is
 refreshed as described in [Status and signing in](../merge-requests/status-and-sign-in.md).
 
@@ -79,6 +84,7 @@ Press `?` in the dashboard to show this list.
 | `Ctrl+A` | Select all shown rows |
 | `/` | Filter by name, branch or group |
 | `S` | Sort: focus the column headers, then `←` `→` and `Enter`; `↓` or `Esc` returns to the rows |
+| `Shift+← →` | Make the column of the focused header narrower or wider (`Backspace` resets it) |
 | `Enter` | Row details, or collapse a group |
 | `1` – `7` | Chips All, Dirty, Behind, Ahead, Has MR, Pipeline ✗, No upstream |
 | `Esc` | Clear the filter, then the selection |

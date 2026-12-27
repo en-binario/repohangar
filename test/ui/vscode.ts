@@ -138,6 +138,31 @@ export function row(frame: FrameLocator, repo: string) {
   return frame.locator(`[data-repo="${repo}"]`);
 }
 
+/** The width of a data column, as its header is rendered. */
+export async function columnWidth(frame: FrameLocator, column: string): Promise<number> {
+  return frame.locator('.row.header .cell', { has: frame.locator(`[data-sort="${column}"]`) }).evaluate((e) => e.getBoundingClientRect().width);
+}
+
+/** Drags the resize handle of a column sideways by `distance` px. */
+export async function dragColumn(page: Page, frame: FrameLocator, column: string, distance: number): Promise<void> {
+  const handle = frame.locator(`[data-resize="${column}"]`);
+  await handle.scrollIntoViewIfNeeded();
+  const box = await handle.boundingBox();
+  if (!box) throw new Error(`no resize handle for ${column}`);
+  const x = box.x + box.width / 2;
+  const y = box.y + box.height / 2;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await page.mouse.move(x + distance / 2, y, { steps: 3 });
+  await page.mouse.move(x + distance, y, { steps: 3 });
+  await page.mouse.up();
+}
+
+/** Gives every column its content-based width back. */
+export async function resetColumns(frame: FrameLocator): Promise<void> {
+  for (const column of ['repository', 'branch', 'sync', 'changes', 'fetched', 'review']) await frame.locator(`[data-resize="${column}"]`).dblclick();
+}
+
 /** The data-key of the item that holds keyboard focus in the grid, or null. */
 export async function focusedKey(frame: FrameLocator): Promise<string | null> {
   return frame.locator('body').evaluate(() => document.activeElement?.closest('[data-key]')?.getAttribute('data-key') ?? null);
