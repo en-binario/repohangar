@@ -1,10 +1,13 @@
 // Versioning for RepoHangar (docs/versioning.md):
 //   node scripts/version.mjs check
 //   node scripts/version.mjs bump [--level major|minor|patch] [--date YYYY-MM-DD]
+//   node scripts/version.mjs tag
 // Plain Node with no dependencies, so it runs before `npm ci`.
+import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { ciGate, latestRun } from './ci-gate.mjs';
 
 export const CHANGELOG = 'CHANGELOG.md';
 /** The extension manifest, whose `preview` flag the bump removes at 1.0.0. */
@@ -177,9 +180,34 @@ export function bump(root, { level: requested, date = today() } = {}) {
   writeFileSync(file, text.replace(/^## Unreleased[ \t]*$/m, `## Unreleased${eol}${eol}## ${version} — ${date}`));
   return {
     code: 0,
-    stdout: `repohangar ${version} — ${date}. Review the diff, then run:\n  git commit -am "chore(release): ${version}" && git tag v${version}\n`,
+    stdout: `repohangar ${version} — ${date}. Review the diff, commit it on the release branch and merge its pull request:\n  git commit -am "chore(release): ${version}"\nOnce CI has passed on main, publish it:\n  npm run version:tag\n`,
     stderr: '',
   };
+}
+
+/**
+ * `version:tag`: tags the tip of `origin/main` as the release it holds and pushes the tag, which starts the release
+ * workflow. It tags nothing unless that commit is a release that is not tagged yet and CI passed on it. `run` executes a
+ * command and returns its output.
+ */
+export function tag(root, run = (command, args) => execFileSync(command, args, { cwd: root, encoding: 'utf8' })) {
+  const refuse = (message) => ({ code: 1, stdout: '', stderr: `${message}\n` });
+  run('git', ['fetch', '--quiet', '--tags', 'origin']);
+  // Not HEAD: the pull request is squashed, so the commit of the release branch never reaches main.
+  const sha = run('git', ['rev-parse', 'origin/main']).trim();
+  const { version } = JSON.parse(run('git', ['show', `${sha}:package.json`]));
+  const name = `v${version}`;
+  if (run('git', ['tag', '--list', name]).trim()) return refuse(`${name} already exists; merge a version:bump first`);
+  const changelog = run('git', ['show', `${sha}:${CHANGELOG}`]);
+  const released = changelog.split(/\r?\n/).map((l) => RELEASE.exec(l)).find(Boolean)?.[1];
+  if (released !== version) return refuse(`${CHANGELOG} on main has no "## ${version}" section on top`);
+  const pending = parseUnreleased(changelog).entries.length;
+  if (pending) return refuse(`main has ${pending} unreleased ${pending === 1 ? 'entry' : 'entries'} after ${version}; run version:bump again`);
+  const verdict = ciGate(sha, latestRun(sha, (args) => run('gh', args)));
+  if (!verdict.ok) return refuse(verdict.message);
+  run('git', ['tag', name, sha]);
+  run('git', ['push', '--quiet', 'origin', `refs/tags/${name}`]);
+  return { code: 0, stdout: `${name} pushed on ${sha.slice(0, 7)}; the release workflow publishes it once its \`release\` environment is approved\n`, stderr: '' };
 }
 
 function parseArgs(args) {
@@ -197,10 +225,11 @@ export function main(argv, root = process.cwd()) {
   const [command, ...rest] = argv;
   if (command === 'check') return check(root);
   if (command === 'bump') return bump(root, parseArgs(rest));
+  if (command === 'tag') return tag(root);
   return {
     code: 2,
     stdout: '',
-    stderr: 'usage: node scripts/version.mjs check | bump [--level major|minor|patch] [--date YYYY-MM-DD]\n',
+    stderr: 'usage: node scripts/version.mjs check | bump [--level major|minor|patch] [--date YYYY-MM-DD] | tag\n',
   };
 }
 

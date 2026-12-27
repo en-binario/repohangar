@@ -2,8 +2,8 @@
 
 > **Applies to:** the version of the published RepoHangar extension (`enbinario.repohangar`, one VSIX on the VS Code
 > Marketplace, Open VSX and GitHub releases)
-> **Enforced by:** review (§6). Once the release script exists, also by `npm run version:check`, which `npm test` runs
-> **Tooling (planned):** `scripts/version.mjs` through `npm run version:check` and `npm run version:bump`
+> **Enforced by:** review (§6) and `npm run version:check`, which `npm test` runs
+> **Tooling:** `scripts/version.mjs` through `npm run version:check`, `npm run version:bump` and `npm run version:tag`
 
 RepoHangar follows [Semantic Versioning](https://semver.org/). Users read the version number as a promise. A **major**
 release warns that settings, commands, keybindings, MR profiles or saved data they rely on may stop working. A
@@ -137,12 +137,16 @@ they are ever published, use the Marketplace's `--pre-release` flag and are not 
    release other than today. The script writes the new version to `package.json` and `package-lock.json`, turns
    `## Unreleased` into `## <version> — <date>`, and opens a new, empty `## Unreleased`. It changes nothing else, and it
    changes nothing at all when a check fails.
-3. Review the diff, then run the two commands it prints:
-   `git commit -am "chore(release): <version>" && git tag v<version>`.
-4. Push the tag. The release workflow builds the VSIX from the tagged commit, runs `vsce publish` (Marketplace) and
-   `ovsx publish` (Open VSX) with the `enbinario` publisher tokens, and attaches the VSIX to the GitHub release.
-
-Until the script exists, a maintainer applies §4 by hand and the reviewer checks it.
+3. Review the diff, commit it on the release branch with `git commit -am "chore(release): <version>"`, and open a pull
+   request titled `chore(release): <version>`. `main` accepts only pull requests that passed CI on Linux, Windows and
+   macOS, and squashes them, so do not tag the commit of the branch: it never reaches `main`.
+4. Merge the pull request and wait until CI has passed on `main`.
+5. Run `npm run version:tag`. It tags the tip of `origin/main` as `v<version>` and pushes the tag. It tags nothing when
+   the version already has a tag, when `main` has newer entries under `## Unreleased`, or when CI has not passed on
+   that commit.
+6. Approve the `release` environment of the release workflow that the tag starts. The workflow builds the VSIX from the
+   tagged commit, runs `vsce publish` (Marketplace) and `ovsx publish` (Open VSX) with the `enbinario` publisher tokens,
+   and attaches the VSIX to the GitHub release. The same tag deploys the documentation site.
 
 ## 6. Review checklist
 
@@ -157,6 +161,8 @@ Until the script exists, a maintainer applies §4 by hand and the reviewer check
 
 ## Decision log
 
+- 2026-12-27: `version:tag` added, and releases go through a pull request: `main` is protected and squashes, so a tag made
+  next to the release commit pointed to a commit outside `main`.
 - 2026-10-08: Adopted from the ReqAnchor versioning standard. CHANGELOG entry kinds drive the level, rather than
   Conventional Commits (which describe code, not user impact) or Changesets (which adds a dependency and a second place
   to describe each change). Changed for RepoHangar: a single published artifact, so no lockstep rule; the public

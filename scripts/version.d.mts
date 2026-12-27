@@ -8,4 +8,5 @@ export function requiredLevel(entries: Array<{ kind: string }>): 'major' | 'mino
 export function nextVersion(version: string, level: string, opts?: { explicit?: boolean }): string;
 export function check(root: string): { code: number; stdout: string; stderr: string };
 export function bump(root: string, opts?: { level?: string; date?: string }): { code: number; stdout: string; stderr: string };
+export function tag(root: string, run?: (command: string, args: string[]) => string): { code: number; stdout: string; stderr: string };
 export function main(argv: string[], root?: string): { code: number; stdout: string; stderr: string };

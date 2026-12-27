@@ -69,7 +69,7 @@ Things to know when trying it out:
 
 ```sh
 npm run package
-code --install-extension repohangar-0.0.0.vsix --force
+code --install-extension repohangar-<version>.vsix --force
 ```
 
 `vsce package` runs `vscode:prepublish`, which builds `dist/` with `--production` (minified, no source maps).
@@ -77,7 +77,7 @@ code --install-extension repohangar-0.0.0.vsix --force
 the VSIX is about 160 KB. Reload open windows to pick up the new version, and remove it with
 `code --uninstall-extension enbinario.repohangar`.
 
-The version stays `0.0.0` until the first release. Never edit it by hand; only the release script changes it
+Never edit the version by hand; only the release script changes it
 ([versioning.md §5](versioning.md#5-releasing)).
 
 ## 5. Architecture

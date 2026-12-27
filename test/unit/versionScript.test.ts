@@ -2,7 +2,7 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { bump, check, nextVersion, parseUnreleased } from '../../scripts/version.mjs';
+import { bump, check, nextVersion, parseUnreleased, tag } from '../../scripts/version.mjs';
 
 const dirs: string[] = [];
 
@@ -100,5 +100,48 @@ describe('scripts/version.mjs', () => {
     const res = bump(dir, { level: 'patch', date: '2026-11-21' });
     expect(res.code).toBe(1);
     expect(res.stderr).toContain('below the required minor');
+  });
+});
+
+describe('version:tag', () => {
+  const SHA = 'a1b2c3d4e5f60718293a4b5c6d7e8f9012345678';
+  const RELEASED = '# Changelog\n\n## Unreleased\n\n## 0.4.3 — 2026-11-21\n\n- **Added:** feature.\n';
+
+  /** Runs `tag` against a faked origin/main; `pushed` holds the commands that change something. */
+  function release(opts: { changelog?: string; tags?: string; ci?: { status: string; conclusion: string | null } | null } = {}) {
+    const pushed: string[] = [];
+    const ci = opts.ci === undefined ? { status: 'completed', conclusion: 'success' } : opts.ci;
+    const result = tag('.', (command, args) => {
+      const line = [command, ...args].join(' ');
+      if (line === 'git rev-parse origin/main') return `${SHA}\n`;
+      if (line === `git show ${SHA}:package.json`) return '{ "version": "0.4.3" }';
+      if (line === `git show ${SHA}:CHANGELOG.md`) return opts.changelog ?? RELEASED;
+      if (line === 'git tag --list v0.4.3') return opts.tags ?? '';
+      if (line.startsWith('gh run list')) return JSON.stringify(ci ? [{ databaseId: 1 }] : []);
+      if (line.startsWith('gh run view')) return JSON.stringify({ ...ci, jobs: [] });
+      if (!line.startsWith('git fetch')) pushed.push(line);
+      return '';
+    });
+    return { ...result, pushed };
+  }
+
+  it('tags the merged commit on main and pushes the tag', () => {
+    const res = release();
+    expect(res.code).toBe(0);
+    expect(res.pushed).toEqual([`git tag v0.4.3 ${SHA}`, 'git push --quiet origin refs/tags/v0.4.3']);
+  });
+
+  it.each([
+    ['the version is already tagged', { tags: 'v0.4.3\n' }, 'v0.4.3 already exists'],
+    ['the changelog has no section for the version', { changelog: '# Changelog\n\n## Unreleased\n\n## 0.4.2 — 2026-11-20\n' }, 'no "## 0.4.3" section'],
+    ['main has newer entries', { changelog: RELEASED.replace('## Unreleased\n', '## Unreleased\n\n- **Fixed:** bug.\n') }, '1 unreleased entry after 0.4.3'],
+    ['CI did not run', { ci: null }, 'CI did not run on a1b2c3d'],
+    ['CI is still running', { ci: { status: 'in_progress', conclusion: null } }, 'CI is still running on a1b2c3d'],
+    ['CI failed', { ci: { status: 'completed', conclusion: 'failure' } }, 'CI did not pass on a1b2c3d'],
+  ])('tags nothing when %s', (_name, opts, message) => {
+    const res = release(opts);
+    expect(res.code).toBe(1);
+    expect(res.stderr).toContain(message);
+    expect(res.pushed).toEqual([]);
   });
 });

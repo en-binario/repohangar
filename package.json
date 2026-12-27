@@ -819,7 +819,8 @@
     "vscode:prepublish": "node esbuild.mjs --production",
     "test:nightly": "vitest run --config vitest.nightly.config.ts",
     "version:check": "node scripts/version.mjs check",
-    "version:bump": "node scripts/version.mjs bump"
+    "version:bump": "node scripts/version.mjs bump",
+    "version:tag": "node scripts/version.mjs tag"
   },
   "dependencies": {
     "@vscode/codicons": "0.0.45",
