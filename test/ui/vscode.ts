@@ -144,21 +144,27 @@ export async function columnWidth(frame: FrameLocator, column: string): Promise<
 }
 
 /**
- * Drags the resize handle of a column sideways by `distance` px, from the middle of the panel when it scrolls: the test's
- * pointer, unlike a real one, sends no move and no release from outside the window.
+ * Drags the resize handle of a column sideways by `distance` px, in steps of at most 100 px that start in the middle of a
+ * panel that scrolls. A CI runner's panel is narrow, and the test's pointer, unlike a real one, sends no move and no
+ * release from outside the window.
  */
 export async function dragColumn(page: Page, frame: FrameLocator, column: string, distance: number): Promise<void> {
   const handle = frame.locator(`[data-resize="${column}"]`);
-  await handle.evaluate((e) => e.scrollIntoView({ inline: 'center', block: 'nearest' }));
-  const box = await handle.boundingBox();
-  if (!box) throw new Error(`no resize handle for ${column}`);
-  const x = box.x + box.width / 2;
-  const y = box.y + box.height / 2;
-  await page.mouse.move(x, y);
-  await page.mouse.down();
-  await page.mouse.move(x + distance / 2, y, { steps: 3 });
-  await page.mouse.move(x + distance, y, { steps: 3 });
-  await page.mouse.up();
+  let left = distance;
+  for (let drags = Math.ceil(Math.abs(distance) / 100); drags > 0; drags--) {
+    const step = Math.round(left / drags);
+    left -= step;
+    await handle.evaluate((e) => e.scrollIntoView({ inline: 'center', block: 'nearest' }));
+    const box = await handle.boundingBox();
+    if (!box) throw new Error(`no resize handle for ${column}`);
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + step / 2, y, { steps: 3 });
+    await page.mouse.move(x + step, y, { steps: 3 });
+    await page.mouse.up();
+  }
 }
 
 /** Gives every column its content-based width back. */
