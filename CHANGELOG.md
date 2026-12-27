@@ -5,6 +5,8 @@ All notable changes to RepoHangar are recorded here. Entries are written and cla
 
 ## Unreleased
 
+## 0.1.2 — 2026-12-27
+
 - **Added — resizable dashboard columns.** Drag the right border of a column header to set the column's width, or focus
   the header (`S`) and press `Shift+←` or `Shift+→`. A double-click on the border, or `Backspace` on the header, resets
   it. The widths are remembered for the workspace.
