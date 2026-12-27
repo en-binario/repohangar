@@ -8,6 +8,8 @@ All notable changes to RepoHangar are recorded here. Entries are written and cla
 - **Added — resizable dashboard columns.** Drag the right border of a column header to set the column's width, or focus
   the header (`S`) and press `Shift+←` or `Shift+→`. A double-click on the border, or `Backspace` on the header, resets
   it. The widths are remembered for the workspace.
+- **Added — Spanish.** With VS Code in Spanish, RepoHangar's commands, menus and setting descriptions are in Spanish. The
+  documentation is also available in Spanish at [repohangar.enbinario.com/es/](https://repohangar.enbinario.com/es/).
 - **Changed — column widths follow the content.** The dashboard's columns share the panel by the length of what the
   repositories show in them, such as long branch names, instead of by fixed ratios.
 
