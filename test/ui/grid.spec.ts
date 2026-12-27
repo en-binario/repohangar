@@ -403,10 +403,11 @@ function expectSame(after: Record<string, number>, before: Record<string, number
  */
 async function withColumns(width: number, body: (frame: FrameLocator) => Promise<void>): Promise<void> {
   await windowSize(width, 1000);
+  // Before the side bars: VS Code hides them only while an editor is open.
+  const frame = await openDashboard(vscode.page);
   const sideBars = vscode.page.locator('.part.sidebar, .part.auxiliarybar').filter({ visible: true });
   if ((await sideBars.count()) > 0) await runCommand(vscode.page, 'View: Maximize Editor Group and Hide Side Bars');
   await expect(sideBars).toHaveCount(0);
-  const frame = await openDashboard(vscode.page);
   try {
     await clearView(frame);
     await resetColumns(frame);
@@ -537,7 +538,9 @@ test('keeps the set widths when the panel gets wider', async () => {
     const after = await gridWidths(frame);
     expect(after.grid).toBeGreaterThan(before.grid + 100);
     expectSame(after.columns, before.columns, ['repository', 'branch']);
-    expect(after.columns.review).toBeGreaterThan(before.columns.review);
+    // Which of the other columns grow depends on the font: one at its minimum stays there.
+    const others = (w: typeof after) => w.columns.sync + w.columns.changes + w.columns.fetched + w.columns.review;
+    expect(Math.abs(others(after) - others(before) - (after.grid - before.grid))).toBeLessThanOrEqual(2);
     expect(Math.abs(after.tracks - after.grid)).toBeLessThanOrEqual(1);
   });
 });
