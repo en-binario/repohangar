@@ -124,6 +124,8 @@ test('shows the loaded merge request and Sign in in the MR / PR column', async (
 test('R4: opens the row menu, not Cut / Copy / Paste, on a right-click on the merge request link', async () => {
   const link = row(frame, 'billing-api').locator('[data-col="review"] button.review-ref');
   await expect(link).toHaveText('!142', { timeout: 30_000 });
+  // In a narrow window the column starts off-screen: scroll first, as the click would, so that the box is where it clicks.
+  await link.scrollIntoViewIfNeeded();
   const box = await link.boundingBox();
   if (!box) throw new Error('link not visible');
   const suppressed = await watchContextMenu(frame);
