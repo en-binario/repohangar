@@ -83,6 +83,10 @@ describe('merge requests on a selection', () => {
   const sent = (method: string, host?: string) => http.requests.filter((r) => r.method === method && (!host || new URL(r.url).host === host));
   const creates = () => http.requests.filter((r) => r.method === 'POST' && /\/(merge_requests|pulls)$/.test(r.url));
   const updates = () => http.requests.filter((r) => r.method === 'PUT' || r.method === 'PATCH');
+  /** The status refresh that follows the pushes of an earlier test by 2 s: the query, and once per session the GitLab version. */
+  const isRefresh = (r: SentRequest) =>
+    r.method === 'GET' ? r.url.endsWith('/api/v4/version') : !!(r.body as { query?: string } | undefined)?.query?.startsWith('query RepoHangarStatus ');
+  const unexpected = () => http.requests.filter((r) => !isRefresh(r));
   const description = (r: SentRequest) => (r.body as { description?: string; body?: string }).description ?? (r.body as { body: string }).body;
   /** Select the rows (Space or Ctrl+A in the webview), then press m. */
   const pressM = async (selected: TempRepo[]) => {
@@ -179,7 +183,7 @@ describe('merge requests on a selection', () => {
         detail: `mr-billing main ← ${BRANCH} · mr-ledger main ← ${BRANCH} · mr-web main ← ${BRANCH}`,
       },
     ]);
-    assert.deepEqual(http.requests, []);
+    assert.deepEqual(unexpected(), []);
     assert.ok(!api.gitProcessLog.slice(processes).some((c) => c.args[0] === 'push'));
     await setConfig('repohangar.mr.quickCreate', 'direct');
   });
@@ -191,7 +195,7 @@ describe('merge requests on a selection', () => {
     http.requests.length = 0;
     await pressM([billing, ledger, web]);
     assert.deepEqual(confirms.map((c) => c.title), ['Create merge requests in 3 repositories']);
-    assert.deepEqual(http.requests, []);
+    assert.deepEqual(unexpected(), []);
     await setConfig('repohangar.mr.quickCreate', 'direct');
   });
 
