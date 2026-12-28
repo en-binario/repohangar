@@ -205,8 +205,8 @@ test.describe('row context menu', () => {
             const r = el.getBoundingClientRect();
             return { left: r.left, top: r.top, width: r.width, height: r.height };
           });
-          const inner = await frame.locator('body').evaluate(() => ({ width: window.innerWidth, height: window.innerHeight }));
-          // R1 leaves the open menu where it was; the others open at the pointer, clamped to window.innerWidth/Height.
+          const inner = await frame.locator('html').evaluate((e) => ({ width: e.clientWidth, height: e.clientHeight }));
+          // R1 leaves the open menu where it was; the others open at the pointer, clamped to the panel without its scrollbars.
           expect(point).not.toBeNull();
           const expectedX =
             c.id === 'R1' ? (openRect?.left ?? 0) : Math.max(0, Math.min(point?.x ?? 0, inner.width - rect.width));
@@ -253,9 +253,11 @@ test.describe('row context menu', () => {
     await target.click({ button: 'right', position: { x: box.width - 10, y: box.height / 2 } });
     const opened = await menu('billing-api').boundingBox();
     if (!opened) throw new Error('menu not visible');
+    // Without the scrollbars, which would cover the menu.
+    const inner = await frame.locator('html').evaluate((e) => ({ width: e.clientWidth, height: e.clientHeight }));
     expect(opened.x).toBeGreaterThanOrEqual(view.x - 1);
-    expect(opened.x + opened.width).toBeLessThanOrEqual(view.x + view.width + 1);
-    expect(opened.y + opened.height).toBeLessThanOrEqual(view.y + view.height + 1);
+    expect(opened.x + opened.width).toBeLessThanOrEqual(view.x + inner.width + 1);
+    expect(opened.y + opened.height).toBeLessThanOrEqual(view.y + inner.height + 1);
   });
 
   test('disables the same items as the ⋯ button on a clean detached HEAD', async () => {

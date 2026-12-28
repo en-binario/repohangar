@@ -11,6 +11,8 @@
     "generate": "node scripts/generate.mjs",
     "prestart": "npm run generate",
     "start": "docusaurus start",
+    "start:es": "docusaurus start --locale es",
+    "write-translations": "docusaurus write-translations",
     "prebuild": "npm run generate",
     "build": "docusaurus build",
     "serve": "docusaurus serve",

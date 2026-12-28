@@ -6,7 +6,7 @@
 import { join } from 'node:path';
 import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 import { createMainFixture, git, type Fixture } from '../integration/fixtures/repos';
-import { focusedKey, focusRow, launch, openDashboard, row, type VsCode } from './vscode';
+import { columnWidth, dragColumn, focusedKey, focusRow, launch, openDashboard, resetColumns, row, type VsCode } from './vscode';
 
 let vscode: VsCode;
 let page: Page;
@@ -361,6 +361,94 @@ test('lists S in the key help overlay', async () => {
   await expect(help.locator('tr').filter({ has: frame.locator('kbd', { hasText: /^S$/ }) })).toContainText('Sort by a column (then ← → and Enter)');
   await expect(help.locator('tr').filter({ has: frame.locator('kbd', { hasText: /^Space$/ }) })).toContainText(
     'Select or clear the focused row, or every row of the focused group',
+  );
+  await page.keyboard.press('Escape');
+});
+
+// dashboard :: Column width key matrix R1–R8 and Resize keys in the key help.
+
+const isSet = async (column: number) =>
+  /^\d+px$/.test(
+    ((await frame.locator('.grid').evaluate((grid) => (grid as HTMLElement).style.getPropertyValue('--rh-columns'))).match(/minmax\([^)]*\)|\d+px/g) ?? [])[column] ?? '',
+  );
+const REPOSITORY = 1;
+const BRANCH = 2;
+
+async function expectBranchWidth(width: number): Promise<void> {
+  await expect.poll(async () => Math.abs((await columnWidth(frame, 'branch')) - width)).toBeLessThanOrEqual(1);
+}
+
+for (const [name, key, step] of [
+  ['widens the column of the focused header with Shift+ArrowRight', 'Shift+ArrowRight', 16],
+  ['narrows the column of the focused header with Shift+ArrowLeft', 'Shift+ArrowLeft', -16],
+] as const) {
+  test(name, async () => {
+    // A column that is wider than its minimum, so that a narrower one is visible.
+    await dragColumn(page, frame, 'branch', 100);
+    await frame.locator('[data-resize="repository"]').dblclick();
+    const before = await columnWidth(frame, 'branch');
+    await header('branch').focus();
+    await page.keyboard.press(key);
+    await expectBranchWidth(before + step);
+    expect(await isSet(BRANCH)).toBe(true);
+    expect(await isSet(REPOSITORY)).toBe(true);
+    expect(await focusedSortHeader()).toBe('branch');
+    await expect(header('repository')).toHaveText('Repository ▲');
+    await resetColumns(frame);
+  });
+}
+
+test('stops at 48 px and at 1200 px', async () => {
+  await dragColumn(page, frame, 'branch', 56 - Math.round(await columnWidth(frame, 'branch')));
+  await expectBranchWidth(56);
+  await header('branch').focus();
+  for (let i = 0; i < 2; i++) {
+    await page.keyboard.press('Shift+ArrowLeft');
+    await expectBranchWidth(48);
+  }
+  expect(await focusedSortHeader()).toBe('branch');
+  await dragColumn(page, frame, 'branch', 1300);
+  await expectBranchWidth(1200);
+  await header('branch').focus();
+  await page.keyboard.press('Shift+ArrowRight');
+  await expectBranchWidth(1200);
+  expect(await focusedSortHeader()).toBe('branch');
+  await resetColumns(frame);
+});
+
+test('resets the column of the focused header with Backspace', async () => {
+  const before = await columnWidth(frame, 'branch');
+  await header('branch').focus();
+  await page.keyboard.press('Backspace');
+  expect(await isSet(BRANCH)).toBe(false);
+  await expectBranchWidth(before);
+  await dragColumn(page, frame, 'branch', 100);
+  expect(await isSet(BRANCH)).toBe(true);
+  await header('branch').focus();
+  await page.keyboard.press('Backspace');
+  await expectBranchWidth(before);
+  expect(await isSet(BRANCH)).toBe(false);
+  expect(await focusedSortHeader()).toBe('branch');
+  await resetColumns(frame);
+});
+
+test('changes no width with an arrow without Shift, or on a row', async () => {
+  const before = await columnWidth(frame, 'branch');
+  await header('branch').focus();
+  await page.keyboard.press('ArrowRight');
+  expect(await focusedSortHeader()).toBe('sync');
+  await focusRow(frame, 'ledger');
+  await page.keyboard.press('Shift+ArrowRight');
+  expect(await focusedKey(frame)).toBe(await keyOf('ledger'));
+  await expectBranchWidth(before);
+  expect(await isSet(BRANCH)).toBe(false);
+});
+
+test('lists the resize keys in the key help overlay', async () => {
+  await page.keyboard.press('?');
+  const help = frame.getByRole('dialog', { name: 'Keyboard shortcuts' });
+  await expect(help.locator('tr').filter({ has: frame.locator('kbd', { hasText: /^Shift\+← →$/ }) })).toContainText(
+    'Make the column of the focused header narrower or wider (Backspace resets it)',
   );
   await page.keyboard.press('Escape');
 });

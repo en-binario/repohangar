@@ -365,6 +365,10 @@ export class DashboardController implements vscode.Disposable, vscode.WebviewPan
         await this.viewState.chooseSort({ column: message.column, direction: message.direction });
         this.postSnapshot();
         return;
+      case 'setColumnWidths':
+        // No snapshot back: the webview owns the widths while it lives (add-resizable-columns design D-7).
+        await this.viewState.chooseColumnWidths(message.widths);
+        return;
       case 'loadDetails': {
         const details = await this.registry.loadDetails(message.id);
         if (!details) return;
@@ -455,6 +459,7 @@ export class DashboardController implements vscode.Disposable, vscode.WebviewPan
       grouping: this.viewState.grouping,
       collapsed: this.viewState.collapsed,
       sort: this.viewState.sort,
+      columnWidths: this.viewState.columnWidths,
       staleFetchHours: vscode.workspace.getConfiguration('repohangar').get<number>('staleFetchHours', 1),
       platform: process.platform,
       graph: this.graph.variant,

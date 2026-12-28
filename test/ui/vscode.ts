@@ -88,6 +88,11 @@ export async function runCommand(page: Page, title: string): Promise<void> {
       await expect(input).toBeVisible({ timeout: 2_000 });
       await input.fill(`>${title}`);
       await expect(match).toBeVisible({ timeout: 5_000 });
+      // The list can still be moving while it filters; it has settled once the best match, usually this one, is focused.
+      await expect(match).toHaveClass(/\bfocused\b/, { timeout: 500 }).catch(() => undefined);
+      // A click and not Enter, which goes to the webview when that has the focus back; the palette is closed then, and the
+      // loop opens it again.
+      await match.click({ timeout: 2_000 });
       break;
     } catch (error) {
       if (Date.now() >= deadline) throw error;
@@ -95,9 +100,14 @@ export async function runCommand(page: Page, title: string): Promise<void> {
       await page.waitForTimeout(400);
     }
   }
-  // The list can still be moving while it filters; the focused best match runs with Enter.
-  if (await match.evaluate((e) => e.classList.contains('focused'))) await page.keyboard.press('Enter');
-  else await match.click();
+}
+
+/** Reloads the window and waits for the new one, so that nothing after it reads or clicks the old one. */
+export async function reloadWindow(page: Page): Promise<void> {
+  await page.evaluate(() => Object.assign(window, { beforeReload: true }));
+  await runCommand(page, 'Developer: Reload Window');
+  await page.waitForFunction(() => !('beforeReload' in window), undefined, { timeout: 60_000 });
+  await page.waitForSelector('.monaco-workbench', { timeout: 60_000 });
 }
 
 /** Dismisses the first-run hosts panel with `Open dashboard →` when the dashboard shows it. */
@@ -126,6 +136,40 @@ export async function openDashboard(page: Page, repo = 'billing-api'): Promise<F
 
 export function row(frame: FrameLocator, repo: string) {
   return frame.locator(`[data-repo="${repo}"]`);
+}
+
+/** The width of a data column, as its header is rendered. */
+export async function columnWidth(frame: FrameLocator, column: string): Promise<number> {
+  return frame.locator('.row.header .cell', { has: frame.locator(`[data-sort="${column}"]`) }).evaluate((e) => e.getBoundingClientRect().width);
+}
+
+/**
+ * Drags the resize handle of a column sideways by `distance` px, in steps of at most 100 px that start in the middle of a
+ * panel that scrolls. A CI runner's panel is narrow, and the test's pointer, unlike a real one, sends no move and no
+ * release from outside the window.
+ */
+export async function dragColumn(page: Page, frame: FrameLocator, column: string, distance: number): Promise<void> {
+  const handle = frame.locator(`[data-resize="${column}"]`);
+  let left = distance;
+  for (let drags = Math.ceil(Math.abs(distance) / 100); drags > 0; drags--) {
+    const step = Math.round(left / drags);
+    left -= step;
+    await handle.evaluate((e) => e.scrollIntoView({ inline: 'center', block: 'nearest' }));
+    const box = await handle.boundingBox();
+    if (!box) throw new Error(`no resize handle for ${column}`);
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + step / 2, y, { steps: 3 });
+    await page.mouse.move(x + step, y, { steps: 3 });
+    await page.mouse.up();
+  }
+}
+
+/** Gives every column its content-based width back. */
+export async function resetColumns(frame: FrameLocator): Promise<void> {
+  for (const column of ['repository', 'branch', 'sync', 'changes', 'fetched', 'review']) await frame.locator(`[data-resize="${column}"]`).dblclick();
 }
 
 /** The data-key of the item that holds keyboard focus in the grid, or null. */

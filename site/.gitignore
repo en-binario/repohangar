@@ -9,4 +9,7 @@ playwright-report/
 docs/reference/settings.md
 docs/reference/commands.md
 docs/changelog.md
+i18n/es/docusaurus-plugin-content-docs/current/reference/settings.md
+i18n/es/docusaurus-plugin-content-docs/current/reference/commands.md
+i18n/es/docusaurus-plugin-content-docs/current/changelog.md
 static/media/

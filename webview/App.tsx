@@ -2,6 +2,16 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import { batchTargets, branchTargets, type BatchTrigger, type BranchTrigger } from '../src/shared/batch';
 import type { BatchPanel } from '../src/shared/batchResult';
 import {
+  DRAG_THRESHOLD,
+  gridTemplate,
+  measureColumns,
+  resetColumn,
+  resizeColumn,
+  WIDTH_STEP,
+  type ColumnWidths,
+  type Measured,
+} from '../src/shared/columns';
+import {
   CHIPS,
   branchCell,
   changesCell,
@@ -57,6 +67,7 @@ export const KEY_HELP: readonly [string, string][] = [
   ['Ctrl+A', 'Select every shown row'],
   ['/', 'Filter by repository, branch or group'],
   ['S', 'Sort by a column (then ← → and Enter)'],
+  ['Shift+← →', 'Make the column of the focused header narrower or wider (Backspace resets it)'],
   ['Enter', 'Open or close row details; collapse or expand a group'],
   ['1', 'All'],
   ['2', 'Dirty'],
@@ -89,6 +100,17 @@ const GROUP_OPTIONS: readonly [GroupingMode, string][] = [
   ['custom', 'Custom'],
   ['none', 'None'],
 ];
+
+/** A drag of a column's resize handle (add-resizable-columns design D-6). */
+interface ColumnDrag {
+  column: SortColumn;
+  startX: number;
+  /** The widths of the headers when the drag started */
+  rendered: Record<SortColumn, number>;
+  /** The widths at the pointer; null until it has moved `DRAG_THRESHOLD` */
+  next: ColumnWidths | null;
+  frame: number | null;
+}
 
 function readView(api: VsCodeApi): PersistedView {
   const saved = api.getState() as Partial<PersistedView> | undefined;
@@ -142,6 +164,16 @@ export function App({ api, now: initialNow }: { api: VsCodeApi; now?: number }) 
   const [batchPanel, setBatchPanel] = useState<BatchPanel | null>(null);
   /** The row order, applied at once on a header click and confirmed by the next snapshot (design D-2) */
   const [sort, setSort] = useState<Sort>(DEFAULT_SORT);
+  /** The set column widths: read from the first snapshot, then owned here (add-resizable-columns design D-7) */
+  const [widths, setWidths] = useState<ColumnWidths>({});
+  const widthsRead = useRef(false);
+  /** The latest set widths, also before the render that follows a key or a release */
+  const latestWidths = useRef<ColumnWidths>({});
+  /** The content lengths, and what they were computed from (add-resizable-columns design D-4) */
+  const measured = useRef<Measured | null>(null);
+  /** The column whose resize handle is pressed; its end renders again, with the content lengths that waited for it */
+  const [resizing, setResizing] = useState<SortColumn | null>(null);
+  const drag = useRef<ColumnDrag | null>(null);
   /** The Shift+click anchor: the last row toggled by a plain checkbox click or `Space` (design D-5) */
   const anchor = useRef<string | null>(null);
   /** The grid item that had the focus before `S` moved it to the column headers */
@@ -158,6 +190,11 @@ export function App({ api, now: initialNow }: { api: VsCodeApi; now?: number }) 
       if (message.type === 'snapshot') {
         setSnapshot(message);
         setSort(message.sort);
+        if (!widthsRead.current) {
+          widthsRead.current = true;
+          latestWidths.current = message.columnWidths;
+          setWidths(message.columnWidths);
+        }
         setRows(new Map(message.rows.map((r) => [r.id, r])));
       } else if (message.type === 'patch') {
         setRows((current) => {
@@ -325,12 +362,83 @@ export function App({ api, now: initialNow }: { api: VsCodeApi; now?: number }) 
   const focusSortHeader = (column: SortColumn) =>
     gridRef.current?.querySelector<HTMLElement>(`.row.header [data-sort="${column}"]`)?.focus();
 
+  const template = (set: ColumnWidths) => (measured.current ? gridTemplate(measured.current.lengths, set) : '');
+
+  /** Applies widths to the grid at once, without a render (add-resizable-columns design D-6). */
+  const showWidths = (set: ColumnWidths) => gridRef.current?.style.setProperty('--rh-columns', template(set));
+
+  /** Keeps the widths after a drag, a reset or a key, and has the host remember them. */
+  const commitWidths = (next: ColumnWidths) => {
+    latestWidths.current = next;
+    showWidths(next);
+    setWidths(next);
+    api.postMessage({ type: 'setColumnWidths', widths: next });
+  };
+
+  const renderedWidths = () =>
+    Object.fromEntries(
+      SORT_COLUMNS.map((column) => [
+        column,
+        gridRef.current?.querySelector(`.row.header [data-sort="${column}"]`)?.closest('.cell')?.getBoundingClientRect().width ?? 0,
+      ]),
+    ) as Record<SortColumn, number>;
+
+  /** A double-click on a resize handle, or `Backspace` on a column header (dashboard: Reset a column width). */
+  const resetWidth = (column: SortColumn) => {
+    const next = resetColumn(latestWidths.current, column);
+    if (next !== latestWidths.current) commitWidths(next);
+  };
+
+  const startResize = (e: PointerEvent, column: SortColumn) => {
+    if (e.button !== 0 || drag.current) return;
+    // With the pointer captured, the click after the release goes to the handle, not to the header under the pointer.
+    (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+    drag.current = { column, startX: e.pageX, rendered: renderedWidths(), next: null, frame: null };
+    setResizing(column);
+  };
+
+  const moveResize = (e: PointerEvent) => {
+    const d = drag.current;
+    if (!d) return;
+    // pageX, so scrolling the panel sideways during the drag counts.
+    const distance = e.pageX - d.startX;
+    if (!d.next && Math.abs(distance) < DRAG_THRESHOLD) return;
+    d.next = resizeColumn(latestWidths.current, d.rendered, d.column, d.rendered[d.column] + distance);
+    d.frame ??= requestAnimationFrame(() => {
+      d.frame = null;
+      if (d.next) showWidths(d.next);
+    });
+  };
+
+  const endResize = (e: PointerEvent, cancelled: boolean) => {
+    if (!cancelled) moveResize(e);
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    if (d.frame !== null) cancelAnimationFrame(d.frame);
+    if (d.next && !cancelled) commitWidths(d.next);
+    else showWidths(latestWidths.current);
+    setResizing(null);
+  };
+
   /** `←` `→` between the column headers; `↓` or `Esc` back to the grid (dashboard: Sort from the keyboard). */
   const onHeaderKey = (e: KeyboardEvent) => {
     const column = (e.target as HTMLElement | null)?.closest<HTMLElement>('[data-sort]')?.dataset.sort as SortColumn | undefined;
     if (!column) return;
     const index = SORT_COLUMNS.indexOf(column);
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+    const plain = !e.ctrlKey && !e.metaKey && !e.altKey;
+    if (plain && e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+      // dashboard: Resize columns from the keyboard
+      e.preventDefault();
+      e.stopPropagation();
+      const rendered = renderedWidths();
+      const width = latestWidths.current[column] ?? Math.round(rendered[column]);
+      commitWidths(resizeColumn(latestWidths.current, rendered, column, width + (e.key === 'ArrowLeft' ? -WIDTH_STEP : WIDTH_STEP)));
+    } else if (plain && e.key === 'Backspace') {
+      e.preventDefault();
+      e.stopPropagation();
+      resetWidth(column);
+    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
       e.preventDefault();
       e.stopPropagation();
       const next = SORT_COLUMNS[index + (e.key === 'ArrowLeft' ? -1 : 1)];
@@ -548,6 +656,9 @@ export function App({ api, now: initialNow }: { api: VsCodeApi; now?: number }) 
     );
   }
 
+  // New content lengths wait for the end of a drag (dashboard: Column widths follow the content).
+  if (!drag.current) measured.current = measureColumns(measured.current, allRows, now, snapshot.staleFetchHours);
+
   const memberships = allRows.map(chipMembership);
   const chipCount = (id: ChipId | 'all') => (id === 'all' ? allRows.length : memberships.filter((m) => m[id]).length);
   const chipActive = (id: ChipId | 'all') => (id === 'all' ? view.chips.length === 0 : view.chips.includes(id));
@@ -620,7 +731,7 @@ export function App({ api, now: initialNow }: { api: VsCodeApi; now?: number }) 
         />
       )}
 
-      <div class="grid" role="grid" aria-label="Repositories" aria-rowcount={items.length + 1} ref={gridRef}>
+      <div class="grid" role="grid" aria-label="Repositories" aria-rowcount={items.length + 1} ref={gridRef} style={{ '--rh-columns': template(widths) }}>
         <div class="row header" role="row" onKeyDown={onHeaderKey}>
           <span class="cell check" role="columnheader" aria-label="Selected">
             <TriCheckbox
@@ -636,9 +747,22 @@ export function App({ api, now: initialNow }: { api: VsCodeApi; now?: number }) 
               role="columnheader"
               aria-sort={sort.column === column ? (sort.direction === 'asc' ? 'ascending' : 'descending') : undefined}
             >
-              <button type="button" class="sort" data-sort={column} tabIndex={-1} onClick={() => sortBy(column)}>
+              <button type="button" class="sort" data-sort={column} tabIndex={-1} aria-keyshortcuts="Shift+ArrowLeft Shift+ArrowRight Backspace" onClick={() => sortBy(column)}>
                 {headerText(column, sort)}
               </button>
+              {/* Hidden from screen readers: the header itself takes the resize keys (add-resizable-columns design D-8). */}
+              <span
+                class={resizing === column ? 'resize-handle dragging' : 'resize-handle'}
+                data-resize={column}
+                aria-hidden="true"
+                // Keeps the focus where it is and selects no text.
+                onMouseDown={(e) => e.preventDefault()}
+                onPointerDown={(e) => startResize(e, column)}
+                onPointerMove={moveResize}
+                onPointerUp={(e) => endResize(e, false)}
+                onPointerCancel={(e) => endResize(e, true)}
+                onDblClick={() => resetWidth(column)}
+              />
             </span>
           ))}
         </div>

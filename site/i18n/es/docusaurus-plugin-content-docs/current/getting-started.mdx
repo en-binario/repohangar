@@ -1,0 +1,90 @@
+---
+title: Primeros pasos
+description: Instala RepoHangar, abre el panel, conecta tus hosts de GitLab y GitHub y crea tu primer merge request.
+---
+
+import Tabs from '@theme/Tabs';
+import TabItem from '@theme/TabItem';
+
+# Primeros pasos
+
+## Instalar
+
+El identificador de extensión de RepoHangar es `enbinario.repohangar`. Hasta que la primera versión llegue al VS Code Marketplace, instálalo desde un archivo VSIX.
+
+<Tabs groupId="install">
+<TabItem value="vsix" label="VSIX" default>
+
+1. Descarga `repohangar-<version>.vsix` desde las
+   [versiones en GitHub](https://github.com/en-binario/repohangar/releases).
+2. En VS Code, abre la vista **Extensiones**, haz clic en `⋯` arriba y elige **Instalar desde VSIX…**, o ejecuta:
+
+   ```bash
+   code --install-extension repohangar-<version>.vsix
+   ```
+
+</TabItem>
+<TabItem value="marketplace" label="VS Code Marketplace">
+
+Cuando esté publicado, busca **RepoHangar** en la vista Extensiones o ejecuta:
+
+```bash
+code --install-extension enbinario.repohangar
+```
+
+</TabItem>
+<TabItem value="openvsx" label="Open VSX">
+
+Para VSCodium y otros editores que usan [Open VSX](https://open-vsx.org): cuando esté publicado, busca
+**RepoHangar** en la vista Extensiones.
+
+</TabItem>
+</Tabs>
+
+## Abrir el panel
+
+Abre una carpeta o un archivo `.code-workspace` que contenga repositorios Git y confía en él cuando VS Code te lo pregunte. Después:
+
+- pulsa `Ctrl+Alt+H` (`Ctrl+Cmd+H` en macOS), o
+- ejecuta **RepoHangar: Abrir panel** desde la Paleta de comandos, o
+- haz clic en el resumen de RepoHangar en la barra de estado (`⎇ 14 repos ↓3 ●2`), o
+- haz clic en **Abrir RepoHangar** en la barra de título de Control de código fuente.
+
+El panel lista todos los repositorios que abrió la extensión Git de VS Code, agrupados por la carpeta que los contiene.
+Para abrirlo automáticamente siempre que un área de trabajo tenga 3 o más repositorios, establece
+[`repohangar.openOnStartup`](reference/settings.md#repohangar-openonstartup) en `"multiRepo"`.
+
+## Conectar tus hosts
+
+La primera vez que se abre el panel, aparece una vista que lista los hosts de GitLab y GitHub de tus repositorios y cómo está conectado cada uno:
+
+| Host | Qué usa RepoHangar |
+|---|---|
+| `github.com` | Tu cuenta de GitHub en VS Code. Haz clic en **Sign in** si no has iniciado sesión |
+| GitHub Enterprise | La cuenta de VS Code de `github-enterprise.uri`, un token guardado o tu sesión de `gh` |
+| GitLab | Un token guardado o, en su defecto, tu sesión de `glab`. **Sign in** abre la página de tokens con el nombre `RepoHangar` y el alcance `api` ya rellenados, y luego te pide pegar el token |
+
+Elige **Skip — git only** en cualquier host con el que no quieras que RepoHangar se comunique. Puedes cambiar de idea más adelante con
+**RepoHangar: Iniciar sesión en el host…** y **RepoHangar: Cerrar sesión en el host…**. Consulta
+[Estado e inicio de sesión](merge-requests/status-and-sign-in.md).
+
+## Configurar un perfil de MR predeterminado
+
+Esa misma vista ofrece **Set up a default profile**: la rama de destino, el patrón de título, los revisores, las etiquetas, squash y
+el resto de valores con los que empieza cada nuevo merge request. También puedes abrir el editor más tarde con el botón `⚙` de la barra
+de herramientas del panel o con **RepoHangar: Editar perfiles de MR**. Consulta [Perfiles de MR](merge-requests/profiles.md).
+
+## Crear tu primer merge request
+
+Muévete a un repositorio en una rama de funcionalidad (`↑` `↓`, o `/` para filtrar) y pulsa `m`. Se abre el **panel Crear MR**
+con todos los campos precargados desde el perfil; revísalos y pulsa `Ctrl+Enter`. RepoHangar sube la rama si hace falta,
+crea el merge request (o pull request en GitHub) y muestra su número en la columna **MR / PR**.
+
+![m abre el formulario de creación de MR precargado desde el perfil; Ctrl+Enter sube 2 commits y crea !142](/media/d4-create-mr.gif)
+
+## Próximos pasos
+
+- Aprende las [teclas del panel](guide/dashboard.md#keys): pulsa `?` dentro del panel para ver la misma lista.
+- Haz [fetch y pull](guide/batch-operations.md) de todos los repositorios a la vez.
+- [Cambia o crea una rama](guide/branches.md) en varios repositorios.
+- Crea [merge requests enlazados](merge-requests/several-repositories.md) para una funcionalidad que abarca varios repositorios.

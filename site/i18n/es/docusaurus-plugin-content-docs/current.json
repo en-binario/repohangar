@@ -1,0 +1,22 @@
+{
+  "version.label": {
+    "message": "Actual",
+    "description": "The label for version current"
+  },
+  "sidebar.docs.category.Working with repositories": {
+    "message": "Trabajar con repositorios",
+    "description": "The label for category 'Working with repositories' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.Merge requests and pull requests": {
+    "message": "Merge requests y pull requests",
+    "description": "The label for category 'Merge requests and pull requests' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.Integrations": {
+    "message": "Integraciones",
+    "description": "The label for category 'Integrations' in sidebar 'docs'"
+  },
+  "sidebar.docs.category.Reference": {
+    "message": "Referencia",
+    "description": "The label for category 'Reference' in sidebar 'docs'"
+  }
+}
