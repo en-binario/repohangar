@@ -126,8 +126,10 @@ export function RowMenu({ row, platform, graph, at, onChoose, onClose }: MenuPro
     const menu = ref.current;
     if (!at || !menu) return;
     const { width, height } = menu.getBoundingClientRect();
-    menu.style.left = `${Math.max(0, Math.min(at.x, window.innerWidth - width))}px`;
-    menu.style.top = `${Math.max(0, Math.min(at.y, window.innerHeight - height))}px`;
+    // Unlike innerWidth and innerHeight, without the scrollbars, which would cover the menu.
+    const { clientWidth, clientHeight } = document.documentElement;
+    menu.style.left = `${Math.max(0, Math.min(at.x, clientWidth - width))}px`;
+    menu.style.top = `${Math.max(0, Math.min(at.y, clientHeight - height))}px`;
   }, [at?.x, at?.y]);
 
   useEffect(() => {

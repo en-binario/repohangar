@@ -135,7 +135,8 @@ test('R4: opens the row menu, not Cut / Copy / Paste, on a right-click on the me
   const view = await page.locator('iframe.webview.ready').boundingBox();
   if (!opened || !view) throw new Error('menu not visible');
   // At the pointer, or moved left just enough to stay inside the dashboard when the link is near its right edge.
-  const expectedX = Math.min(box.x + 4, view.x + view.width - opened.width);
+  const width = await frame.locator('html').evaluate((e) => e.clientWidth);
+  const expectedX = Math.min(box.x + 4, view.x + width - opened.width);
   expect(Math.abs(opened.x - expectedX)).toBeLessThanOrEqual(2);
   expect(Math.abs(opened.y - (box.y + 4))).toBeLessThanOrEqual(1);
   await expect(frame.locator('.row.repo.focused')).toHaveAttribute('data-repo', 'billing-api');
